@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI Psychologist - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#0369A1',
+                            'soft-blue': '#F0F9FF',
+                            'emerald': '#059669',
+                            'pure-white': '#FFFFFF',
+                            'off-white': '#F8FAFC',
+                            'cream': '#FDF8F1',
+                            'dark-blue': '#0F172A',
+                            'vibrant-blue': '#1D4ED8',
+                            'admin-red': '#E11D48'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-transform: capitalize; transition: all 300ms; color: #64748b; font-size: 13px; }
+        .sidebar-item:hover { background-color: #F1F5F9; color: #059669; }
+        .sidebar-item.active { background-color: #10B981; color: white; border-radius: 9999px; box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3); }
+        .sidebar-label { font-weight: 900; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.2em; font-style: italic; margin-top: 2rem; margin-bottom: 1rem; padding-left: 1rem; padding-right: 1rem; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] flex flex-col font-sans antialiased selection:bg-brand-soft-blue selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="h-24 bg-white border-b border-slate-100 flex items-center justify-between px-8 md:px-12 sticky top-0 z-[100] shadow-sm">
+        <div class="flex items-center gap-4 group cursor-pointer">
+            <div class="w-12 h-12 flex items-center justify-center">
+                <img src="../../dist/logo-copin.jpeg" alt="Logo" class="w-full h-full object-contain">
+            </div>
+            <div class="flex flex-col">
+                <span class="text-2xl font-black text-slate-900 tracking-tight leading-none uppercase italic">COPIN</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-2 h-2 bg-brand-blue rounded-full shadow-sm shadow-brand-blue/30"></span>
+                    <span class="text-[10px] font-black text-brand-blue uppercase tracking-[0.2em] italic">PROFESSIONAL</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-8">
+            <div class="flex items-center gap-4 border-r border-slate-200 pr-8">
+                <div class="flex flex-col items-end">
+                    <span class="text-sm font-black text-slate-900 italic lowercase tracking-tight leading-none">Jovanka Sabila Pertiwi</span>
+                    <span class="text-[10px] font-black text-brand-blue uppercase tracking-widest italic leading-none mt-1">@ PSIKOLOG</span>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white shadow-lg">
+                    <i data-lucide="user" size="20" strokeWidth="3"></i>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button class="flex items-center gap-3 bg-white border-2 border-slate-100 px-6 py-3 rounded-xl text-[11px] font-black text-slate-900 uppercase tracking-widest hover:bg-slate-50 transition-all italic">
+                    <i data-lucide="settings" size="18" class="text-brand-blue" strokeWidth="2.5"></i>
+                    SETTINGS
+                </button>
+                <button class="flex items-center gap-3 bg-[#E11D48] px-8 py-3 rounded-full text-[11px] font-black text-white uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-500/20 italic">
+                    <i data-lucide="log-out" size="18" strokeWidth="2.5"></i>
+                    LOGOUT
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex flex-1">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-white border-r border-slate-100 p-6 hidden lg:flex flex-col sticky top-24 h-[calc(100vh-96px)] overflow-y-auto">
+            <!-- Access Level Card -->
+            <div class="w-full bg-[#0B1120] rounded-3xl p-4 flex items-center gap-4 border border-white/5 shadow-2xl relative mb-8">
+                <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-emerald-500 flex items-center justify-center shadow-[0_5px_15px_rgba(16,185,129,0.4)] border border-white/10">
+                    <i data-lucide="shield-check" size="20" class="text-white" strokeWidth="2.5"></i>
+                </div>
+                <div class="flex flex-col pr-4">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">ACCESS LEVEL</span>
+                    <span class="text-[13px] font-black text-white uppercase italic tracking-tighter leading-tight whitespace-nowrap">PSIKOLOG PROFESI...</span>
+                </div>
+            </div>
+
+            <nav class="flex-1">
+                <a href="psikolog_dashboard_exact.html" class="sidebar-item active mb-4">
+                    <i data-lucide="layout-dashboard" size="18" strokeWidth="2.5"></i> Dashboard Klinis
+                </a>
+
+                <div class="sidebar-label">MANAJEMEN SESI</div>
+                <div class="space-y-1">
+                    <a href="psikolog_schedule_exact.html" class="sidebar-item">
+                        <i data-lucide="calendar" size="18" strokeWidth="2.5"></i> Jadwal & Booking
+                    </a>
+                </div>
+
+                <div class="sidebar-label">VALIDASI</div>
+                <div class="space-y-1">
+                    <a href="psikolog_review_artikel_exact.html" class="sidebar-item">
+                        <i data-lucide="book-open" size="18" strokeWidth="2.5"></i> Review Artikel
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Status Indicator -->
+            <div class="pt-8 border-t border-slate-50">
+                <div class="flex items-center justify-between bg-slate-50 px-5 py-4 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-sm shadow-emerald-500/20"></span>
+                        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest italic">SYSTEM LIVE</span>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-300 uppercase tracking-widest">v2.1.0</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-10 space-y-16 max-w-7xl mx-auto w-full">
+            
+            <!-- Hero Banner Card -->
+            <section class="bg-[#0B1120] rounded-[4rem] p-12 md:p-16 text-white relative overflow-hidden shadow-2xl border border-white/5">
+                <div class="absolute right-0 top-0 w-[500px] h-[500px] bg-brand-vibrant-blue/10 rounded-full -mr-48 -mt-48 blur-[100px]"></div>
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-10 relative z-10">
+                    <div class="space-y-8">
+                        <!-- Badge -->
+                        <div class="flex items-center gap-3 bg-white/5 border border-white/10 w-fit px-6 py-2 rounded-full backdrop-blur-md">
+                            <i data-lucide="activity" size="14" class="text-brand-vibrant-blue" strokeWidth="3"></i>
+                            <span class="text-[10px] font-black uppercase tracking-[0.2em] italic text-slate-400">PRACTITIONER COMMAND CENTER</span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <h1 class="text-7xl font-[900] tracking-tighter uppercase italic leading-[0.9]">
+                                SUPPORT <span class="text-brand-vibrant-blue">DASHBOARD</span>
+                            </h1>
+                        </div>
+
+                        <p class="text-slate-400 text-xl font-bold italic max-w-2xl leading-relaxed">
+                            Professional overview of support activities, consultation schedules, and knowledge base validation.
+                        </p>
+                    </div>
+
+                    <div class="bg-white/5 p-8 rounded-[3rem] border border-white/10 backdrop-blur-md shadow-2xl flex items-center gap-4">
+                        <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse shadow-sm shadow-emerald-500/20"></div>
+                        <span class="text-xs font-black text-white uppercase tracking-[0.3em] italic">PRACTITIONER ONLINE</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-8 group hover:-translate-y-2 transition-all duration-500 relative overflow-hidden">
+                    <div class="w-20 h-20 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center border-2 border-white shadow-lg relative z-10">
+                        <i data-lucide="user" size="32" strokeWidth="2.5"></i>
+                    </div>
+                    <div class="space-y-2 relative z-10">
+                        <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.3em] italic">ACTIVE CLIENTS</p>
+                        <p class="text-7xl font-black text-slate-900 italic tracking-tighter">0</p>
+                    </div>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-10">
+                        <i data-lucide="chevron-right" size="48"></i>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-8 group hover:-translate-y-2 transition-all duration-500 relative overflow-hidden">
+                    <div class="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center border-2 border-white shadow-lg relative z-10">
+                        <i data-lucide="check-circle" size="32" strokeWidth="2.5"></i>
+                    </div>
+                    <div class="space-y-2 relative z-10">
+                        <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.3em] italic">NEEDS CONFIRMATION</p>
+                        <p class="text-7xl font-black text-slate-900 italic tracking-tighter">0</p>
+                    </div>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-10">
+                        <i data-lucide="chevron-right" size="48"></i>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-8 group hover:-translate-y-2 transition-all duration-500 relative overflow-hidden">
+                    <div class="w-20 h-20 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center border-2 border-white shadow-lg relative z-10">
+                        <i data-lucide="clock" size="32" strokeWidth="2.5"></i>
+                    </div>
+                    <div class="space-y-2 relative z-10">
+                        <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.3em] italic">PENDING PAYMENT</p>
+                        <p class="text-7xl font-black text-slate-900 italic tracking-tighter">0</p>
+                    </div>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-10">
+                        <i data-lucide="chevron-right" size="48"></i>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-8 group hover:-translate-y-2 transition-all duration-500 relative overflow-hidden">
+                    <div class="w-20 h-20 rounded-full bg-slate-100 text-slate-900 flex items-center justify-center border-2 border-white shadow-lg relative z-10">
+                        <i data-lucide="file-text" size="32" strokeWidth="2.5"></i>
+                    </div>
+                    <div class="space-y-2 relative z-10">
+                        <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.3em] italic">ARTICLE REVIEWS</p>
+                        <p class="text-7xl font-black text-slate-900 italic tracking-tighter">0</p>
+                    </div>
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 opacity-10">
+                        <i data-lucide="chevron-right" size="48"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action & Activity Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <!-- Action Priorities -->
+                <div class="lg:col-span-8 space-y-8">
+                    <div class="flex items-center gap-6">
+                        <div class="w-16 h-16 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center border-2 border-white shadow-lg">
+                            <i data-lucide="alert-circle" size="32" strokeWidth="2.5"></i>
+                        </div>
+                        <h2 class="text-4xl font-[900] text-slate-900 uppercase italic tracking-tighter leading-none border-b-8 border-brand-blue pb-4">ACTION PRIORITIES</h2>
+                    </div>
+
+                    <div class="bg-white rounded-[4rem] p-20 border-2 border-slate-50 shadow-xl flex flex-col items-center justify-center text-center gap-8 min-h-[450px]">
+                        <div class="w-32 h-32 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center border-4 border-white shadow-2xl">
+                            <i data-lucide="check-circle-2" size="64" strokeWidth="2.5"></i>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-4xl font-[900] text-slate-900 uppercase italic tracking-tighter">ALL TASKS RESOLVED</h3>
+                            <p class="text-[12px] font-[900] text-slate-300 uppercase tracking-[0.4em] italic mt-4">NO IMMEDIATE PRACTITIONER ACTIONS REQUIRED</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Activity -->
+                <div class="lg:col-span-4 space-y-8">
+                    <div class="flex items-center gap-6">
+                        <div class="w-16 h-16 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center border-2 border-white shadow-lg">
+                            <i data-lucide="activity" size="32" strokeWidth="2.5"></i>
+                        </div>
+                        <h2 class="text-4xl font-[900] text-slate-900 uppercase italic tracking-tighter leading-none border-b-8 border-brand-blue pb-4">BOOKING ACTIVITY</h2>
+                    </div>
+
+                    <div class="bg-white rounded-[4rem] p-10 border-2 border-slate-50 shadow-xl space-y-12 min-h-[450px]">
+                        <!-- Activity Item 1 -->
+                        <div class="flex items-start gap-6 relative">
+                            <div class="absolute left-6 top-16 bottom-0 w-1 bg-slate-50 rounded-full"></div>
+                            <div class="w-12 h-12 rounded-full bg-white text-brand-blue flex items-center justify-center border-2 border-slate-100 shadow-xl relative z-10">
+                                <span class="w-3 h-3 bg-brand-blue rounded-full shadow-lg"></span>
+                            </div>
+                            <div class="space-y-2 pt-1">
+                                <h4 class="text-sm font-black text-slate-900 uppercase italic tracking-tight">NEW BOOKING: ANU...</h4>
+                                <div class="flex items-center gap-4">
+                                    <span class="text-[10px] font-black text-slate-300 uppercase italic">8 MAR</span>
+                                    <span class="text-[9px] font-black text-slate-400 uppercase italic bg-slate-50 px-4 py-1 rounded-full border border-slate-100">FINISHED</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Activity Item 2 -->
+                        <div class="flex items-start gap-6 relative">
+                            <div class="w-12 h-12 rounded-full bg-white text-brand-blue flex items-center justify-center border-2 border-slate-100 shadow-xl relative z-10">
+                                <span class="w-3 h-3 bg-brand-blue rounded-full shadow-lg"></span>
+                            </div>
+                            <div class="space-y-2 pt-1">
+                                <h4 class="text-sm font-black text-slate-900 uppercase italic tracking-tight">NEW BOOKING: ANU...</h4>
+                                <div class="flex items-center gap-4">
+                                    <span class="text-[10px] font-black text-slate-300 uppercase italic">7 MAR</span>
+                                    <span class="text-[9px] font-black text-slate-400 uppercase italic bg-slate-50 px-4 py-1 rounded-full border border-slate-100">FINISHED</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

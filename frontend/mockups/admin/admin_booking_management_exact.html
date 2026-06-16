@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI Admin - Booking Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#1D4ED8',
+                            'soft-blue': '#F0F9FF',
+                            'emerald': '#059669',
+                            'pure-white': '#FFFFFF',
+                            'off-white': '#F8FAFC',
+                            'cream': '#FDF8F1',
+                            'dark-blue': '#0F172A',
+                            'vibrant-blue': '#1D4ED8',
+                            'admin-red': '#E11D48'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-transform: capitalize; transition: all 300ms; color: #64748b; font-size: 13px; }
+        .sidebar-item:hover { background-color: #F1F5F9; color: #0369A1; }
+        .sidebar-item.active { background-color: #E11D48; color: white; border-radius: 9999px; box-shadow: 0 10px 15px -3px rgba(225, 29, 72, 0.3); }
+        .sidebar-label { font-[900] text-[10px] text-slate-400 uppercase tracking-[0.2em] italic mt-8 mb-4 px-4; }
+        .tab-btn { display: flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 12px; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 11px; tracking-widest: 0.1em; transition: all 300ms; }
+        .tab-btn.active { background-color: #1D4ED8; color: white; box-shadow: 0 10px 20px -5px rgba(29, 78, 216, 0.3); }
+        .tab-btn.inactive { color: #64748b; }
+        .tab-btn.inactive:hover { background-color: #F8FAFC; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] flex flex-col font-sans antialiased selection:bg-brand-soft-blue selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="h-24 bg-white border-b border-slate-100 flex items-center justify-between px-8 md:px-12 sticky top-0 z-[100] shadow-sm">
+        <div class="flex items-center gap-4 group cursor-pointer">
+            <div class="w-12 h-12 flex items-center justify-center">
+                <img src="../../dist/logo-copin.jpeg" alt="Logo" class="w-full h-full object-contain">
+            </div>
+            <div class="flex flex-col">
+                <span class="text-2xl font-black text-slate-900 tracking-tight leading-none uppercase italic">COPIN</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-2 h-2 bg-brand-blue rounded-full shadow-sm shadow-brand-blue/30"></span>
+                    <span class="text-[10px] font-black text-brand-blue uppercase tracking-[0.2em] italic">PROFESSIONAL</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-8">
+            <div class="flex items-center gap-4 border-r border-slate-200 pr-8">
+                <div class="flex flex-col items-end">
+                    <span class="text-sm font-black text-slate-900 italic lowercase tracking-tight leading-none">System Admin</span>
+                    <span class="text-[10px] font-black text-brand-vibrant-blue uppercase tracking-widest italic leading-none mt-1">@ ADMIN</span>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-brand-vibrant-blue flex items-center justify-center text-white shadow-lg">
+                    <i data-lucide="user" size="20" strokeWidth="3"></i>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button class="flex items-center gap-3 bg-white border-2 border-slate-100 px-6 py-3 rounded-xl text-[11px] font-black text-slate-900 uppercase tracking-widest hover:bg-slate-50 transition-all italic">
+                    <i data-lucide="settings" size="18" class="text-brand-blue" strokeWidth="2.5"></i>
+                    SETTINGS
+                </button>
+                <a href="../user/landing_page_exact.html" class="flex items-center gap-3 bg-[#E11D48] px-8 py-3 rounded-full text-[11px] font-black text-white uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-500/20 italic">
+                    <i data-lucide="log-out" size="18" strokeWidth="2.5"></i>
+                    LOGOUT
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex flex-1">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-white border-r border-slate-100 p-6 hidden lg:flex flex-col sticky top-24 h-[calc(100vh-96px)] overflow-y-auto">
+            <!-- Access Level Card -->
+            <div class="w-full bg-[#0B1120] rounded-3xl p-4 flex items-center gap-4 border border-white/5 shadow-2xl relative mb-8">
+                <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-brand-admin-red flex items-center justify-center shadow-[0_5px_15px_rgba(225,29,72,0.4)] border border-white/10">
+                    <i data-lucide="shield-check" size="20" class="text-white" strokeWidth="2.5"></i>
+                </div>
+                <div class="flex flex-col pr-4">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">ACCESS LEVEL</span>
+                    <span class="text-[13px] font-black text-white uppercase italic tracking-tighter leading-tight whitespace-nowrap">SYSTEM ADMINI...</span>
+                </div>
+            </div>
+
+            <nav class="flex-1">
+                <a href="admin_dashboard_exact.html" class="sidebar-item mb-4">
+                    <i data-lucide="layout-dashboard" size="18" strokeWidth="2.5"></i> Dashboard Admin
+                </a>
+
+                <div class="sidebar-label">OPERASIONAL</div>
+                <div class="space-y-1">
+                    <a href="admin_schedule_exact.html" class="sidebar-item">
+                        <i data-lucide="calendar" size="18" strokeWidth="2.5"></i> Jadwal Sesi
+                    </a>
+                    <a href="admin_booking_management_exact.html" class="sidebar-item active">
+                        <i data-lucide="package" size="18" strokeWidth="2.5"></i> Manajemen Booking
+                    </a>
+                    <a href="admin_psychologists_exact.html" class="sidebar-item">
+                        <i data-lucide="users" size="18" strokeWidth="2.5"></i> Daftar Psikolog
+                    </a>
+                </div>
+
+                <div class="sidebar-label">EDUKASI & FAQ</div>
+                <div class="space-y-1">
+                    <a href="admin_chatbot_config_exact.html" class="sidebar-item">
+                        <i data-lucide="bot" size="18" strokeWidth="2.5"></i> Konfigurasi Chatbot
+                    </a>
+                    <a href="admin_articles_exact.html" class="sidebar-item">
+                        <i data-lucide="file-text" size="18" strokeWidth="2.5"></i> Artikel Web
+                    </a>
+                    <a href="#" class="sidebar-item">
+                        <i data-lucide="help-circle" size="18" strokeWidth="2.5"></i> FAQ Landing
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8 md:p-12 space-y-12 max-w-7xl mx-auto w-full">
+            
+            <!-- Header Section -->
+            <section class="flex flex-col md:flex-row md:items-center justify-between gap-10">
+                <div class="space-y-2">
+                    <h1 class="text-4xl font-black text-slate-900 tracking-tighter uppercase italic leading-none">BOOKING MANAGEMENT</h1>
+                    <p class="text-slate-400 text-lg font-bold italic tracking-tight">Manage appointments, clinical services, and psychologist rosters</p>
+                </div>
+                <div id="servicesAction" class="hidden">
+                    <button onclick="openModal('service')" class="flex items-center gap-4 bg-brand-vibrant-blue text-white px-10 py-5 rounded-[2rem] shadow-2xl shadow-brand-vibrant-blue/30 hover:bg-slate-900 transition-all text-xs font-black uppercase tracking-[0.2em] italic border-2 border-white/20">
+                        <i data-lucide="plus" size="20" strokeWidth="3"></i>
+                        ADD SERVICE
+                    </button>
+                </div>
+                <div id="psychologistsAction" class="hidden">
+                    <button onclick="window.location.href='admin_psychologists_exact.html'" class="flex items-center gap-4 bg-brand-vibrant-blue text-white px-10 py-5 rounded-[2rem] shadow-2xl shadow-brand-vibrant-blue/30 hover:bg-slate-900 transition-all text-xs font-black uppercase tracking-[0.2em] italic border-2 border-white/20">
+                        <i data-lucide="plus" size="20" strokeWidth="3"></i>
+                        ADD PSYCHOLOGIST
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tab Navigation -->
+            <section class="bg-white rounded-[2rem] p-3 border-2 border-slate-50 shadow-xl w-fit flex items-center gap-2">
+                <button onclick="switchTab('appointments')" id="appointmentsTab" class="tab-btn active">
+                    <i data-lucide="calendar" size="16" strokeWidth="2.5"></i> APPOINTMENTS
+                </button>
+                <button onclick="switchTab('services')" id="servicesTab" class="tab-btn inactive">
+                    <i data-lucide="stethoscope" size="16" strokeWidth="2.5"></i> SERVICES
+                </button>
+                <button onclick="switchTab('psychologists')" id="psychologistsTab" class="tab-btn inactive">
+                    <i data-lucide="users" size="16" strokeWidth="2.5"></i> PSYCHOLOGISTS
+                </button>
+            </section>
+
+            <!-- APPOINTMENTS VIEW -->
+            <div id="appointmentsView" class="space-y-12">
+                <!-- Stats Grid -->
+                <section class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="bg-white p-10 rounded-[3rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-6 group hover:-translate-y-2 transition-all duration-500">
+                        <div class="w-16 h-16 rounded-2xl bg-brand-soft-blue flex items-center justify-center text-brand-blue border-2 border-white shadow-lg">
+                            <i data-lucide="calendar" size="24" strokeWidth="2.5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic mb-1">TOTAL APPOINTMENTS</p>
+                            <p class="text-4xl font-black text-slate-900 italic tracking-tighter">2</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-10 rounded-[3rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-6 group hover:-translate-y-2 transition-all duration-500">
+                        <div class="w-16 h-16 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-500 border-2 border-white shadow-lg">
+                            <i data-lucide="clock" size="24" strokeWidth="2.5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic mb-1">WAITING PAYMENT</p>
+                            <p class="text-4xl font-black text-slate-900 italic tracking-tighter">0</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-10 rounded-[3rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-6 group hover:-translate-y-2 transition-all duration-500">
+                        <div class="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 border-2 border-white shadow-lg">
+                            <i data-lucide="check-circle" size="24" strokeWidth="2.5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic mb-1">UPCOMING SESSIONS</p>
+                            <p class="text-4xl font-black text-slate-900 italic tracking-tighter">2</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-10 rounded-[3rem] border-2 border-slate-50 shadow-xl flex flex-col items-center text-center gap-6 group hover:-translate-y-2 transition-all duration-500">
+                        <div class="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500 border-2 border-white shadow-lg">
+                            <i data-lucide="zap" size="24" strokeWidth="2.5"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic mb-1">COMPLETED</p>
+                            <p class="text-4xl font-black text-slate-900 italic tracking-tighter">0</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filter Section -->
+                <section class="bg-white rounded-[3.5rem] p-10 border-2 border-slate-50 shadow-xl flex items-center justify-between">
+                    <div class="flex items-center gap-8">
+                        <div class="flex items-center gap-4 px-4 border-r border-slate-100">
+                            <i data-lucide="filter" size="20" class="text-brand-blue" strokeWidth="2.5"></i>
+                            <p class="text-[10px] font-black text-slate-300 uppercase tracking-[0.4em] italic">FILTER BY</p>
+                        </div>
+                        <div class="relative">
+                            <select class="appearance-none bg-slate-50 border-2 border-transparent focus:border-brand-blue/20 pl-8 pr-16 py-4 rounded-2xl text-[11px] font-black text-slate-900 uppercase tracking-widest italic outline-none cursor-pointer transition-all">
+                                <option>ALL STATUS</option>
+                                <option>WAITING</option>
+                                <option>FINISHED</option>
+                            </select>
+                            <i data-lucide="chevron-down" size="16" class="absolute right-6 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" strokeWidth="3"></i>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Booking Table -->
+                <section class="bg-white rounded-[4rem] border-2 border-slate-50 shadow-2xl overflow-hidden">
+                    <div class="grid grid-cols-5 px-12 py-10 bg-slate-50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] italic">
+                        <div>CLIENT / PATIENT</div>
+                        <div>PSYCHOLOGIST</div>
+                        <div>SCHEDULE</div>
+                        <div class="text-center">STATUS</div>
+                        <div class="text-right pr-8">PAYMENT</div>
+                    </div>
+
+                    <div class="divide-y divide-slate-50">
+                        <!-- Row 1 -->
+                        <div class="grid grid-cols-5 items-center px-12 py-10 hover:bg-slate-50/50 transition-all">
+                            <div class="flex items-center gap-6">
+                                <div class="w-14 h-14 rounded-2xl bg-brand-soft-blue flex items-center justify-center text-brand-blue text-lg font-black italic shadow-sm border-2 border-white">A</div>
+                                <div>
+                                    <p class="text-base font-black text-slate-900 uppercase italic tracking-tight">ANUGRAH PUTRA AF</p>
+                                    <p class="text-[11px] font-bold text-slate-400 italic lowercase">anugrahputraaf@gmail.com</p>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-[13px] font-black text-brand-blue uppercase italic tracking-tight">JOVANKA SABILA PERTIWI</p>
+                                <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic mt-1 leading-none">ADMINISTRASI & MANAJEMEN</p>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <p class="text-[13px] font-black text-slate-900 italic uppercase">8 Mar 2026</p>
+                                <div class="flex items-center gap-2 text-slate-400">
+                                    <i data-lucide="clock" size="14" strokeWidth="2.5"></i>
+                                    <span class="text-[11px] font-bold italic tracking-widest">13:00 - 14:00</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-center">
+                                <span class="bg-slate-100 text-slate-900 px-8 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest italic shadow-sm">FINISHED</span>
+                            </div>
+                            <div class="text-right pr-8">
+                                <p class="text-lg font-black text-slate-900 italic tracking-tighter uppercase">Rp 600,000</p>
+                                <p class="text-[9px] font-black text-brand-blue uppercase tracking-widest italic mt-1">INV: 7C5E365B</p>
+                            </div>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="grid grid-cols-5 items-center px-12 py-10 hover:bg-slate-50/50 transition-all">
+                            <div class="flex items-center gap-6">
+                                <div class="w-14 h-14 rounded-2xl bg-brand-soft-blue flex items-center justify-center text-brand-blue text-lg font-black italic shadow-sm border-2 border-white">U</div>
+                                <div>
+                                    <p class="text-base font-black text-slate-900 uppercase italic tracking-tight">USER MEMBER</p>
+                                    <p class="text-[11px] font-bold text-slate-400 italic lowercase">member@copin.id</p>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-[13px] font-black text-brand-blue uppercase italic tracking-tight">KAKJA</p>
+                                <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic mt-1 leading-none">PSIKOTES & ASSESSMENT</p>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <p class="text-[13px] font-black text-slate-900 italic uppercase">20 Apr 2026</p>
+                                <div class="flex items-center gap-2 text-slate-400">
+                                    <i data-lucide="clock" size="14" strokeWidth="2.5"></i>
+                                    <span class="text-[11px] font-bold italic tracking-widest">09:00 - 10:30</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-center">
+                                <span class="bg-emerald-100 text-emerald-600 px-8 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest italic shadow-sm">ACTIVE</span>
+                            </div>
+                            <div class="text-right pr-8">
+                                <p class="text-lg font-black text-slate-900 italic tracking-tighter uppercase">Rp 800,000</p>
+                                <p class="text-[9px] font-black text-brand-blue uppercase tracking-widest italic mt-1">INV: 9B2X411K</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- SERVICES VIEW -->
+            <div id="servicesView" class="hidden grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Service Cards (as defined previously) -->
+                <div class="bg-white p-12 rounded-[4rem] border-2 border-slate-50 shadow-xl flex flex-col h-full group hover:-translate-y-2 transition-all duration-700">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-soft-blue/50 text-brand-blue flex items-center justify-center mb-10 group-hover:bg-brand-blue group-hover:text-white transition-all shadow-xl border-2 border-white">
+                        <i data-lucide="stethoscope" size="28" strokeWidth="2.5"></i>
+                    </div>
+                    <div class="flex-1 space-y-6">
+                        <h3 class="text-2xl font-black text-slate-900 uppercase italic tracking-tight">Psikotes & Assessment</h3>
+                        <p class="text-[13px] text-slate-400 leading-relaxed font-bold italic">Tes psikologi komprehensif dan assessment untuk seleksi, pengembangan, atau diagnostik</p>
+                    </div>
+                    <div class="mt-12 pt-8 border-t border-slate-50 flex items-center justify-between">
+                        <p class="text-xl font-black text-slate-900 italic tracking-tighter uppercase">Rp 800,000</p>
+                        <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic">90 MINUTES</p>
+                    </div>
+                </div>
+                <!-- ... other cards ... -->
+            </div>
+
+            <!-- PSYCHOLOGISTS VIEW -->
+            <div id="psychologistsView" class="hidden grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Psychologist Card 1 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl space-y-8 group hover:-translate-y-2 transition-all duration-500 relative overflow-hidden">
+                    <div class="flex items-center gap-8">
+                        <div class="w-24 h-24 rounded-3xl bg-slate-100 flex items-center justify-center text-slate-300 shadow-inner border-2 border-white">
+                            <i data-lucide="user" size="48" strokeWidth="2"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-2xl font-black text-slate-900 uppercase italic tracking-tight">Jovanka Sabila Pertiwi</h3>
+                            <p class="text-[13px] font-bold text-brand-vibrant-blue italic">Psikologi Klinis dan Asesmen Psikologis</p>
+                            <p class="text-[11px] text-slate-400 italic max-w-md leading-relaxed">"Jovanka Sabila Pertiwi adalah seorang psikolog profesional yang berpengalaman dalam bidang kajian psikologi dan pengembangan individu. Ia memiliki komitmen..."</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6 pt-6 border-t border-slate-50">
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <i data-lucide="mail" size="14"></i>
+                            <span class="text-[11px] font-bold italic">PSIKOLOG@CPI.COM</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-emerald-500">
+                            <i data-lucide="check-circle" size="14"></i>
+                            <span class="text-[10px] font-black uppercase tracking-widest italic">ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Psychologist Card 2 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl space-y-8 group hover:-translate-y-2 transition-all duration-500 relative overflow-hidden">
+                    <div class="absolute right-8 top-8 flex items-center gap-4 text-slate-200">
+                        <i data-lucide="calendar" size="18" class="hover:text-brand-vibrant-blue cursor-pointer"></i>
+                        <i data-lucide="edit-3" size="18" class="hover:text-brand-vibrant-blue cursor-pointer"></i>
+                        <i data-lucide="trash-2" size="18" class="hover:text-red-500 cursor-pointer"></i>
+                    </div>
+                    <div class="flex items-center gap-8">
+                        <div class="w-24 h-24 rounded-3xl bg-slate-100 flex items-center justify-center text-slate-300 shadow-inner border-2 border-white">
+                            <i data-lucide="user" size="48" strokeWidth="2"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-2xl font-black text-slate-900 uppercase italic tracking-tight">kakja</h3>
+                            <p class="text-[13px] font-bold text-brand-vibrant-blue italic">aklak</p>
+                            <p class="text-[11px] text-slate-400 italic">"alklja"</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-6 pt-6 border-t border-slate-50">
+                        <div class="flex items-center gap-3 text-slate-400">
+                            <i data-lucide="mail" size="14"></i>
+                            <span class="text-[11px] font-bold italic">ANUGRAHPUTRA270@GMAIL.COM</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-emerald-500">
+                            <i data-lucide="check-circle" size="14"></i>
+                            <span class="text-[10px] font-black uppercase tracking-widest italic">ACTIVE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Add New Service -->
+    <div id="addServiceModal" class="fixed inset-0 z-[200] flex items-center justify-center hidden">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-white rounded-[3rem] shadow-2xl w-full max-w-2xl overflow-hidden border-4 border-slate-100 animate-in fade-in zoom-in duration-300">
+            <div class="p-10 flex items-center justify-between border-b-2 border-slate-50">
+                <h2 class="text-2xl font-black text-slate-900 italic tracking-tight uppercase">ADD NEW SERVICE</h2>
+                <button onclick="closeModal()" class="text-slate-300 hover:text-slate-900 transition-colors">
+                    <i data-lucide="x" size="24" strokeWidth="3"></i>
+                </button>
+            </div>
+            
+            <div class="p-10 space-y-8">
+                <!-- Service Name -->
+                <div class="space-y-3">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest italic px-2">SERVICE NAME</label>
+                    <input type="text" placeholder="e.g. Clinical Counseling" class="w-full bg-slate-50 border-2 border-transparent focus:border-brand-blue/20 p-5 rounded-2xl text-[13px] font-bold text-slate-900 outline-none transition-all">
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-3">
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest italic px-2">DESCRIPTION</label>
+                    <textarea placeholder="Service description..." class="w-full bg-slate-50 border-2 border-transparent focus:border-brand-blue/20 p-5 rounded-2xl text-[13px] font-bold text-slate-900 outline-none transition-all min-h-[150px] resize-none"></textarea>
+                </div>
+
+                <!-- Price & Duration -->
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest italic px-2">DURATION (MIN)</label>
+                        <input type="number" value="60" class="w-full bg-slate-50 border-2 border-transparent focus:border-brand-blue/20 p-5 rounded-2xl text-[13px] font-bold text-slate-900 outline-none transition-all">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest italic px-2">PRICE (IDR)</label>
+                        <input type="number" value="100000" class="w-full bg-slate-50 border-2 border-transparent focus:border-brand-blue/20 p-5 rounded-2xl text-[13px] font-bold text-slate-900 outline-none transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-10 bg-slate-50">
+                <button class="w-full bg-brand-vibrant-blue py-5 rounded-2xl text-[11px] font-black text-white uppercase tracking-widest italic shadow-xl shadow-brand-vibrant-blue/20 hover:bg-slate-900 transition-all">
+                    CREATE SERVICE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function switchTab(tab) {
+            const appointmentsTab = document.getElementById('appointmentsTab');
+            const servicesTab = document.getElementById('servicesTab');
+            const psychologistsTab = document.getElementById('psychologistsTab');
+            const appointmentsView = document.getElementById('appointmentsView');
+            const servicesView = document.getElementById('servicesView');
+            const psychologistsView = document.getElementById('psychologistsView');
+            const servicesAction = document.getElementById('servicesAction');
+            const psychologistsAction = document.getElementById('psychologistsAction');
+
+            // Reset tabs
+            [appointmentsTab, servicesTab, psychologistsTab].forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('inactive');
+            });
+
+            // Hide views
+            appointmentsView.classList.add('hidden');
+            servicesView.classList.add('hidden');
+            psychologistsView.classList.add('hidden');
+            servicesAction.classList.add('hidden');
+            psychologistsAction.classList.add('hidden');
+
+            if (tab === 'appointments') {
+                appointmentsTab.classList.add('active');
+                appointmentsTab.classList.remove('inactive');
+                appointmentsView.classList.remove('hidden');
+            } else if (tab === 'services') {
+                servicesTab.classList.add('active');
+                servicesTab.classList.remove('inactive');
+                servicesView.classList.remove('hidden');
+                servicesAction.classList.remove('hidden');
+            } else if (tab === 'psychologists') {
+                psychologistsTab.classList.add('active');
+                psychologistsTab.classList.remove('inactive');
+                psychologistsView.classList.remove('hidden');
+                psychologistsAction.classList.remove('hidden');
+            }
+        }
+
+        function openModal() {
+            document.getElementById('addServiceModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('addServiceModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>

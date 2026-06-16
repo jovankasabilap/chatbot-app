@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI Admin - Konfigurasi Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#1D4ED8',
+                            'soft-blue': '#F0F9FF',
+                            'emerald': '#059669',
+                            'pure-white': '#FFFFFF',
+                            'off-white': '#F8FAFC',
+                            'cream': '#FDF8F1',
+                            'dark-blue': '#0F172A',
+                            'vibrant-blue': '#1D4ED8',
+                            'admin-red': '#E11D48'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 12px; font-weight: 700; text-transform: capitalize; transition: all 300ms; color: #64748b; font-size: 13px; }
+        .sidebar-item:hover { background-color: #F1F5F9; color: #0369A1; }
+        .sidebar-item.active { background-color: #E11D48; color: white; border-radius: 9999px; box-shadow: 0 10px 15px -3px rgba(225, 29, 72, 0.3); }
+        .sidebar-label { font-[900] text-[10px] text-slate-400 uppercase tracking-[0.2em] italic mt-8 mb-4 px-4; }
+        .architecture-card { transition: all 500ms; border: 2px solid transparent; }
+        .architecture-card:hover { border-color: #1D4ED8; transform: translateY(-5px); }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] flex flex-col font-sans antialiased selection:bg-brand-soft-blue selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="h-24 bg-white border-b border-slate-100 flex items-center justify-between px-8 md:px-12 sticky top-0 z-[100] shadow-sm">
+        <div class="flex items-center gap-4 group cursor-pointer">
+            <div class="w-12 h-12 flex items-center justify-center">
+                <img src="../../dist/logo-copin.jpeg" alt="Logo" class="w-full h-full object-contain">
+            </div>
+            <div class="flex flex-col">
+                <span class="text-2xl font-black text-slate-900 tracking-tight leading-none uppercase italic">COPIN</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-2 h-2 bg-brand-blue rounded-full shadow-sm shadow-brand-blue/30"></span>
+                    <span class="text-[10px] font-black text-brand-blue uppercase tracking-[0.2em] italic">PROFESSIONAL</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-8">
+            <div class="flex items-center gap-4 border-r border-slate-200 pr-8">
+                <div class="flex flex-col items-end">
+                    <span class="text-sm font-black text-slate-900 italic lowercase tracking-tight leading-none">System Admin</span>
+                    <span class="text-[10px] font-black text-brand-vibrant-blue uppercase tracking-widest italic leading-none mt-1">@ ADMIN</span>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-brand-vibrant-blue flex items-center justify-center text-white shadow-lg">
+                    <i data-lucide="user" size="20" strokeWidth="3"></i>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button class="flex items-center gap-3 bg-white border-2 border-slate-100 px-6 py-3 rounded-xl text-[11px] font-black text-slate-900 uppercase tracking-widest hover:bg-slate-50 transition-all italic">
+                    <i data-lucide="settings" size="18" class="text-brand-blue" strokeWidth="2.5"></i>
+                    SETTINGS
+                </button>
+                <a href="../user/landing_page_exact.html" class="flex items-center gap-3 bg-[#E11D48] px-8 py-3 rounded-full text-[11px] font-black text-white uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-500/20 italic">
+                    <i data-lucide="log-out" size="18" strokeWidth="2.5"></i>
+                    LOGOUT
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex flex-1">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-white border-r border-slate-100 p-6 hidden lg:flex flex-col sticky top-24 h-[calc(100vh-96px)] overflow-y-auto">
+            <!-- Access Level Card -->
+            <div class="w-full bg-[#0B1120] rounded-3xl p-4 flex items-center gap-4 border border-white/5 shadow-2xl relative mb-8">
+                <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-brand-admin-red flex items-center justify-center shadow-[0_5px_15px_rgba(225,29,72,0.4)] border border-white/10">
+                    <i data-lucide="shield-check" size="20" class="text-white" strokeWidth="2.5"></i>
+                </div>
+                <div class="flex flex-col pr-4">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">ACCESS LEVEL</span>
+                    <span class="text-[13px] font-black text-white uppercase italic tracking-tighter leading-tight whitespace-nowrap">SYSTEM ADMINI...</span>
+                </div>
+            </div>
+
+            <nav class="flex-1">
+                <a href="admin_dashboard_exact.html" class="sidebar-item mb-4">
+                    <i data-lucide="layout-dashboard" size="18" strokeWidth="2.5"></i> Dashboard Admin
+                </a>
+
+                <div class="sidebar-label">OPERASIONAL</div>
+                <div class="space-y-1">
+                    <a href="admin_schedule_exact.html" class="sidebar-item">
+                        <i data-lucide="calendar" size="18" strokeWidth="2.5"></i> Jadwal Sesi
+                    </a>
+                    <a href="admin_booking_management_exact.html" class="sidebar-item">
+                        <i data-lucide="package" size="18" strokeWidth="2.5"></i> Manajemen Booking
+                    </a>
+                    <a href="admin_psychologists_exact.html" class="sidebar-item">
+                        <i data-lucide="users" size="18" strokeWidth="2.5"></i> Daftar Psikolog
+                    </a>
+                </div>
+
+                <div class="sidebar-label">EDUKASI & FAQ</div>
+                <div class="space-y-1">
+                    <a href="admin_chatbot_config_exact.html" class="sidebar-item active">
+                        <i data-lucide="bot" size="18" strokeWidth="2.5"></i> Konfigurasi Chatbot
+                    </a>
+                    <a href="#" class="sidebar-item">
+                        <i data-lucide="file-text" size="18" strokeWidth="2.5"></i> Artikel Web
+                    </a>
+                    <a href="#" class="sidebar-item">
+                        <i data-lucide="help-circle" size="18" strokeWidth="2.5"></i> FAQ Landing
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8 md:p-12 space-y-12 max-w-7xl mx-auto w-full">
+            
+            <!-- Hero Banner -->
+            <section class="bg-[#0B1120] rounded-[3.5rem] p-12 md:p-16 text-white relative overflow-hidden shadow-2xl border border-white/5">
+                <div class="absolute right-0 top-0 w-[400px] h-[400px] bg-brand-vibrant-blue/10 rounded-full -mr-48 -mt-48 blur-[80px] opacity-30"></div>
+                <div class="relative z-10 space-y-6">
+                    <h1 class="text-5xl md:text-6xl font-[900] tracking-tighter uppercase italic leading-none">
+                        KONFIGURASI <span class="text-brand-vibrant-blue">CHATBOT</span>
+                    </h1>
+                    <p class="text-slate-400 text-lg font-bold italic tracking-tight opacity-80 max-w-2xl">
+                        Arsitektur Intelligent Assistant untuk Kesehatan Mental & RAG Optimization.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Knowledge Engine Architecture Section -->
+            <section class="bg-white rounded-[4rem] p-12 md:p-16 border-2 border-slate-50 shadow-2xl space-y-12">
+                <div class="flex items-start gap-8">
+                    <div class="w-16 h-16 rounded-2xl bg-brand-dark-blue flex items-center justify-center text-white shadow-xl border-2 border-white">
+                        <i data-lucide="message-square" size="28" strokeWidth="2.5"></i>
+                    </div>
+                    <div class="space-y-6">
+                        <h2 class="text-4xl font-[900] text-slate-900 uppercase italic tracking-tighter leading-none">KNOWLEDGE ENGINE ARCHITECTURE</h2>
+                        <p class="text-slate-500 text-xl font-bold italic leading-relaxed max-w-3xl">
+                            Sistem chatbot mengintegrasikan <span class="text-brand-vibrant-blue border-b-2 border-brand-vibrant-blue">FAQ Pipeline</span> dan <span class="text-emerald-500 border-b-2 border-emerald-500">Clinical Article Base</span> untuk menciptakan asisten klinis cerdas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Architecture Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8">
+                    <!-- Layer 1 -->
+                    <div class="architecture-card bg-slate-50/50 p-10 rounded-[3rem] space-y-8">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-black text-slate-900 uppercase italic tracking-tighter">1. FAQ LAYER</h3>
+                            <div class="w-12 h-12 rounded-2xl bg-brand-soft-blue flex items-center justify-center text-brand-vibrant-blue border-2 border-white shadow-md">
+                                <i data-lucide="help-circle" size="20" strokeWidth="3"></i>
+                            </div>
+                        </div>
+                        <p class="text-[13px] font-bold text-slate-400 italic leading-relaxed">Penyaringan pertanyaan umum menggunakan pemetaan kata kunci yang telah divalidasi.</p>
+                    </div>
+
+                    <!-- Layer 2 -->
+                    <div class="architecture-card bg-slate-50/50 p-10 rounded-[3rem] space-y-8">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-black text-slate-900 uppercase italic tracking-tighter">2. ARTICLE BASE</h3>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 border-2 border-white shadow-md">
+                                <i data-lucide="book-open" size="20" strokeWidth="3"></i>
+                            </div>
+                        </div>
+                        <p class="text-[13px] font-bold text-slate-400 italic leading-relaxed">Ekstraksi konteks dari database artikel edukasi kesehatan mental terverifikasi.</p>
+                    </div>
+
+                    <!-- Layer 3 -->
+                    <div class="architecture-card bg-brand-vibrant-blue p-10 rounded-[3rem] space-y-8 shadow-2xl shadow-brand-vibrant-blue/20">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-black text-white uppercase italic tracking-tighter">3. AI NEURAL</h3>
+                            <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-white border-2 border-white/20 shadow-md">
+                                <i data-lucide="zap" size="20" strokeWidth="3"></i>
+                            </div>
+                        </div>
+                        <p class="text-[13px] font-bold text-white/70 italic leading-relaxed">Pemrosesan bahasa alami tingkat lanjut untuk respon yang empatik dan personal.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

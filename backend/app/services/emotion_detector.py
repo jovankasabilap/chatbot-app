@@ -14,57 +14,66 @@ class EmotionDetector:
     EMOTIONAL_KEYWORDS = {
         # Negative Keywords (+2) -> LOW target
         2: [
-            'capek', 'lelah', 'bosan', 'penat', 'pusing', 'murung',
-            'sedih', 'sad', 'unhappy', 'duka', 'berduka', 'kosong', 'hampa',
-            'takut', 'kecewa', 'bingung', 'linglung', 'bimbang', 'stres', 
-            'stress', 'setres', 'overthinking', 'overthiking', 'cemas', 'anxiety', 'anxious',
-            'gelisah', 'resah', 'khawatir', 'was-was', 'marah', 'angry', 
-            'kesal', 'sebal', 'jengkel', 'kecewa'
+            'capek', 'lelah', 'bosan', 'penat', 'pusing', 'murung', 'lesu', 'letih',
+            'sedih', 'sad', 'unhappy', 'duka', 'berduka', 'kosong', 'hampa', 'sepi',
+            'takut', 'kecewa', 'bingung', 'linglung', 'bimbang', 'stres', 'stress', 
+            'setres', 'overthinking', 'overthiking', 'cemas', 'anxiety', 'anxious',
+            'gelisah', 'resah', 'khawatir', 'was-was', 'marah', 'angry', 'kesal', 
+            'sebal', 'jengkel', 'ngantuk', 'mager', 'bad mood', 'badmood'
         ],
         
         # Strong Negative Keywords (+5) -> MEDIUM target
         5: [
-            'putus asa', 'hopeless', 'tidak berguna', 'useless', 'tidak berharga',
-            'dunia lebih baik tanpa aku'
+            'tidak berguna', 'useless', 'tidak berharga',
+            'worthless', 'dunia lebih baik tanpa aku',
+            'capek bgt', 'capek banget', 'stres banget'
         ],
 
         # High Distress Keywords (+10) -> HIGH target (Booking Psychologist)
         10: [
-            'nyerah', 'menyerah', 'tidak kuat', 'ingin menyerah', 'tidak sanggup', 
-            'tidak tahan', 'capek hidup'
+            'putus asa', 'hopeless', 'ingin menyerah', 'menyerah',
+            'nyerah', 'nyerah aja', 'tidak kuat', 'tidak sanggup', 'tidak tahan', 
+            'ga kuat', 'ga sanggup', 'ga tahan', 'capek hidup', 
+            'benci diri sendiri', 'ingin menyakiti', 'pukul diri'
         ],
 
         # Crisis Keywords (+15) -> CRISIS target (Direct trigger)
         15: [
             'ingin mati', 'want to die', 'ingin bunuh diri', 'suicide', 
             'tidak ingin hidup', 'mending mati', 'ingin mengakhiri', 'akhiri hidup',
-            'bunuh diri', 'ingin menghilang'
+            'bunuh diri', 'ingin menghilang', 'pengen mati', 'pengen bunuh diri',
+            'mau mati', 'mau bunuh diri', 'self harm', 'selfharm'
         ]
     }
     
     # Negation words yang bisa menurunkan score
     NEGATION_WORDS = [
-        'tidak', 'bukan', 'no', 'nope', 'nah', 'gak',
-        'belum', 'tidak akan', 'tidak pernah', 'jangan',
-        'tidaklah', 'bukan begitu', 'untungnya tidak'
+        'tidak', 'bukan', 'no', 'nope', 'nah', 'gak', 'ga', 'nggak', 'ndak',
+        'belum', 'tidak akan', 'tidak pernah', 'jangan', 'bukan begitu'
     ]
     
     @classmethod
     def calculate_emotional_score(cls, message, repetition_count=0, sentiment_polarity=0):
         """
         Formula Skor Emosi (Skripsi):
-        Total = (Sum Negative Keywords * 2) + (Sum Crisis Keywords * 5) + 
-                (Repetition * 1) + (Sentiment Polarity [-1 to 1] * -1)
+        Total = Sum(Keyword Score) + (Repetition * 1) + (Sentiment Polarity [-1 to 1] * -1)
         """
         if not message or not isinstance(message, str):
             return 0
         
         try:
-            message_lower = message.lower().strip()
+            # Normalisasi: lowercase, hapus tanda baca, tangani huruf berulang (capekkk -> capek)
+            clean_msg = message.lower().strip()
+            # Hapus tanda baca kecuali spasi
+            clean_msg = re.sub(r'[^\w\s]', '', clean_msg)
+            # Tangani huruf berulang (lebih dari 2 kali)
+            clean_msg = re.sub(r'(.)\1{2,}', r'\1\1', clean_msg)
+            
             keyword_score = 0
             found_keywords = set()
             
             # 1. Keyword Score
+            # Urutkan keyword berdasarkan panjang kata (descending) untuk mencegah partial match
             all_keywords = []
             for score_value, keywords in cls.EMOTIONAL_KEYWORDS.items():
                 for kw in keywords:
@@ -73,37 +82,39 @@ class EmotionDetector:
             all_keywords.sort(key=lambda x: len(x[0]), reverse=True)
             
             for keyword, score_value in all_keywords:
-                # Gunakan word boundary untuk keakuratan
-                if re.search(rf'\b{re.escape(keyword)}\b', message_lower):
-                    # Check if any part of this keyword was already matched as part of a longer keyword
-                    already_matched = False
-                    for matched_kw in found_keywords:
-                        if keyword in matched_kw:
-                            already_matched = True
-                            break
-                    
-                    if already_matched:
-                        continue
+                # Gunakan regex yang lebih fleksibel (mendukung imbuhan sederhana atau variasi penulisan)
+                # Mencari keyword sebagai kata utuh atau bagian dari kata (tapi hati-hati dengan kata pendek)
+                pattern = rf'\b{re.escape(keyword)}\b' if len(keyword) > 3 else rf'\b{re.escape(keyword)}\b'
+                
+                matches = list(re.finditer(pattern, clean_msg))
+                if matches:
+                    for match in matches:
+                        start_pos = match.start()
                         
-                    # Check for negation
-                    if cls._has_negation_before_keyword(message_lower, keyword):
-                        continue
-                    
-                    keyword_score += score_value
-                    found_keywords.add(keyword)
+                        # Check if this position is already covered by a longer keyword
+                        is_submatch = False
+                        for found_start, found_end in found_keywords:
+                            if start_pos >= found_start and start_pos < found_end:
+                                is_submatch = True
+                                break
+                        
+                        if is_submatch:
+                            continue
+                            
+                        # Check for negation
+                        if cls._has_negation_before_keyword(clean_msg, start_pos):
+                            continue
+                        
+                        keyword_score += score_value
+                        found_keywords.add((start_pos, match.end()))
             
             # 2. Apply Formula
-            # Repetition memberikan bobot +1 per pesan berulang dengan emosi serupa
             repetition_bonus = repetition_count * 1
-            
-            # Sentiment Polarity memberikan penyesuaian (negatif menambah skor)
-            # Polarity -1 (Sangat negatif) -> +1 score
-            # Polarity +1 (Positif) -> -1 score
-            sentiment_adjustment = sentiment_polarity * -1
+            sentiment_adjustment = (sentiment_polarity * -1) * 2 # Perkuat efek sentimen
             
             total_score = keyword_score + repetition_bonus + sentiment_adjustment
             
-            logger.debug(f"Score Components: KW={keyword_score}, Rep={repetition_bonus}, Sent={sentiment_adjustment}")
+            logger.debug(f"Input: {message} | Score Components: KW={keyword_score}, Rep={repetition_bonus}, Sent={sentiment_adjustment}")
             return max(0, total_score)
             
         except Exception as e:
@@ -111,25 +122,27 @@ class EmotionDetector:
             return 0
     
     @classmethod
-    def _has_negation_before_keyword(cls, message, keyword):
+    def _has_negation_before_keyword(cls, message, keyword_pos):
         """
         Check if keyword memiliki negation word sebelumnya dalam close proximity.
         """
         try:
-            keyword_pos = message.find(keyword)
-            if keyword_pos == -1:
+            # Look at text before keyword (max 20 chars back)
+            before_text = message[max(0, keyword_pos - 20):keyword_pos].strip()
+            if not before_text:
                 return False
+                
+            # Tokenize before_text
+            tokens = before_text.split()
+            if not tokens:
+                return False
+                
+            # Cek 2 kata terakhir sebelum keyword
+            last_two_tokens = tokens[-2:] if len(tokens) >= 2 else tokens
             
-            # Look at text before keyword (max 30 chars back)
-            before_text = message[max(0, keyword_pos - 30):keyword_pos]
-            
-            # Check for negation words
-            for negation in cls.NEGATION_WORDS:
-                if negation in before_text:
-                    negation_pos = before_text.rfind(negation)
-                    distance = len(before_text) - negation_pos
-                    if distance <= 10:
-                        return True
+            for token in last_two_tokens:
+                if token in cls.NEGATION_WORDS:
+                    return True
             
             return False
             

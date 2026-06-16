@@ -8,16 +8,14 @@ export default {
     extend: {
       colors: {
         brand: {
-          'blue': '#1E40AF',
-          'soft-blue': '#DBEAFE',
-          'cream': '#FDF8F1',
-          'soft-cream': '#FEF9C3',
-          'green': '#059669',
-          'soft-green': '#D1FAE5',
+          'blue': '#0369A1',
+          'soft-blue': '#F0F9FF',
+          'emerald': '#059669',
+          'amber': '#D97706',
+          'orange': '#EA580C',
           'red': '#DC2626',
-          'soft-red': '#FEE2E2',
+          'slate': '#64748B',
           'pure-white': '#FFFFFF',
-          'off-white': '#F8FAFC',
         },
         primary: {
           50: '#f0f9ff',

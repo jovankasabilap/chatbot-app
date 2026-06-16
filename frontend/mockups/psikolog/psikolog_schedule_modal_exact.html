@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI Psychologist - Atur Jam Kerja Baru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#1E40AF',
+                            'soft-blue': '#DBEAFE',
+                            'emerald': '#059669',
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-900/40 flex items-center justify-center p-6 font-sans antialiased selection:bg-brand-soft-blue selection:text-white">
+
+    <!-- Modal Atur Jam Kerja Baru -->
+    <div class="bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden border-2 border-slate-100">
+        <div class="p-8 border-b-2 border-slate-50 flex items-center justify-between">
+            <h2 class="text-xl font-[900] text-slate-900 uppercase italic tracking-tighter leading-none">Atur Jam Kerja Baru</h2>
+            <a href="psikolog_schedule_setup_exact.html" class="p-2 hover:bg-slate-50 rounded-xl transition-all text-slate-400">
+                <i data-lucide="x" size="24" strokeWidth="2.5"></i>
+            </a>
+        </div>
+        
+        <div class="p-10 space-y-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <div class="space-y-4">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic ml-2">Hari Praktik</label>
+                    <input 
+                        type="text" 
+                        value="Senin"
+                        class="w-full bg-slate-50 border-2 border-slate-100 px-6 py-4 rounded-2xl font-bold italic focus:border-brand-blue outline-none transition-all shadow-inner text-slate-900"
+                    >
+                </div>
+                <div class="flex items-end pb-4">
+                    <label class="flex items-center gap-4 cursor-pointer group">
+                        <input type="checkbox" checked class="w-6 h-6 rounded-lg border-2 border-slate-200 text-brand-blue focus:ring-brand-blue transition-all">
+                        <span class="text-xs font-black text-slate-900 uppercase italic tracking-widest">Jadwal Aktif</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-10">
+                <div class="space-y-4">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic ml-2">Mulai</label>
+                    <div class="relative">
+                        <input type="text" value="09:00" class="w-full bg-slate-50 border-2 border-slate-100 px-6 py-4 rounded-2xl font-black italic focus:border-brand-blue outline-none transition-all shadow-inner text-slate-900 text-lg">
+                        <i data-lucide="clock" size="18" class="absolute right-6 top-1/2 -translate-y-1/2 text-slate-300"></i>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic ml-2">Selesai</label>
+                    <div class="relative">
+                        <input type="text" value="17:00" class="w-full bg-slate-50 border-2 border-slate-100 px-6 py-4 rounded-2xl font-black italic focus:border-brand-blue outline-none transition-all shadow-inner text-slate-900 text-lg">
+                        <i data-lucide="clock" size="18" class="absolute right-6 top-1/2 -translate-y-1/2 text-slate-300"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="flex items-center justify-between border-b-2 border-slate-50 pb-4">
+                    <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">JAM ISTIRAHAT</h3>
+                    <button class="flex items-center gap-2 text-brand-blue font-black text-[9px] uppercase tracking-widest italic bg-brand-soft-blue px-4 py-2 rounded-xl border border-brand-blue/10">
+                        <i data-lucide="plus" size="12" strokeWidth="3"></i> Tambah Break
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-4">
+                <a href="psikolog_schedule_setup_exact.html" class="flex-1 bg-slate-100 text-slate-400 py-5 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] italic text-center transition-all">
+                    Batal
+                </a>
+                <button class="flex-[2] bg-brand-blue text-white py-5 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] italic shadow-2xl shadow-blue-900/20 hover:bg-slate-900 transition-all">
+                    Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

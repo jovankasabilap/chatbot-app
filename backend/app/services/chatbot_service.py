@@ -1,360 +1,219 @@
-from app.services.ai_service import AIService
-from app.services.safety_service import SafetyService
-from app.services.faq_service import FAQService
-from app.services.retrieval_service import RetrievalService
-from app.services.article_retrieval import ArticleRetrievalService
-from app.services.emotion_detector import EmotionDetector
-from app.models.emotion_log import EmotionLog
-from app.models.chat_message import ChatMessage
-from app.extensions import db
-from flask_jwt_extended import get_jwt_identity
-import logging
+import random
 import re
+import logging
 
 logger = logging.getLogger(__name__)
 
-
 class ChatbotService:
-    @staticmethod
-    def process_message(message, user_id=None):
-        if user_id is None:
-            try:
-                user_id = get_jwt_identity()
-            except:
-                pass
+    # 1. CONTEXT MAPPING
+    CONTEXT_KEYWORDS = {
+        "work": ["kerja", "kantor", "atasan", "bos", "pekerjaan", "lembur", "proyek"],
+        "relationship": ["teman", "pacar", "dikhianati", "mantan", "kekasih", "putus"],
+        "family": ["orang tua", "orangtuaku", "ibu", "ayah", "mama", "papa", "rumah"],
+        "academic": ["kuliah", "tugas", "skripsi", "dosen", "kampus", "nilai"],
+        "self": ["gagal", "tidak berguna", "minder", "insecure", "diriku", "lebih baik dari", " dibanding", " dibanding aku"]
+    }
 
-        # ---------------------------------------------------------
-        # LAYER 1: EMOTION DETECTION LAYER
-        # ---------------------------------------------------------
-        intents = ChatbotService._detect_intents(message)
-        
-        # Hitung Repetition Factor
-        repetition_count = 0
-        if user_id:
-            try:
-                recent_logs = EmotionLog.query.filter_by(user_id=user_id).order_by(EmotionLog.created_at.desc()).limit(3).all()
-                repetition_count = sum(1 for log in recent_logs if log.emotion_level >= 2)
-            except: pass
+    # 2. CRISIS KEYWORDS (HIGHEST PRIORITY)
+    CRISIS_KEYWORDS = ["bunuh diri", "ingin mati", "tidak mau hidup", "mengakhiri hidup", "mengkhiri hidup"]
 
-        # Sentiment Polarity Analysis (Simple Rule-based)
-        sentiment_polarity = 0
-        neg_words = ['buruk', 'parah', 'hancur', 'mati', 'sakit', 'gagal', 'kecewa', 'sulit', 'berat']
-        pos_words = ['baik', 'senang', 'bahagia', 'tenang', 'oke', 'bagus', 'aman', 'lega']
-        for word in neg_words:
-            if word in message.lower(): sentiment_polarity -= 0.3
-        for word in pos_words:
-            if word in message.lower(): sentiment_polarity += 0.3
-        sentiment_polarity = max(-1, min(1, sentiment_polarity))
-
-        emotional_score = EmotionDetector.calculate_emotional_score(
-            message, 
-            repetition_count=repetition_count,
-            sentiment_polarity=sentiment_polarity
-        )
-        curhat_level = EmotionDetector.get_curhat_level(emotional_score)
-        emotion_int_level = EmotionLog.map_risk_level_to_int(curhat_level)
-        
-        # Immediate Crisis Escalation
-        if 'crisis' in intents:
-            emotion_int_level = 4
-            curhat_level = 'crisis'
-        
-        # State Progression Logic (Layer 1.5)
-        if user_id and emotion_int_level < 4:
-            # Prioritize FAQ/Information seeking. If user asks an informational question, 
-            # don't force emotional escalation from previous history (reset to Level 0).
-            is_info_query = 'info_seeking' in intents
-            
-            if not is_info_query:
-                original_level = emotion_int_level
-                emotion_int_level = ChatbotService._calculate_progression_level(user_id, emotion_int_level)
-                if emotion_int_level != original_level:
-                    # Sync curhat_level string if changed
-                    level_map_rev = {v: k for k, v in {
-                        'none': 0, 'low': 1, 'medium': 2, 'high': 3, 'crisis': 4
-                    }.items()}
-                    curhat_level = level_map_rev.get(emotion_int_level, curhat_level)
-            else:
-                # If it's an info query, we force it to Level 0 (Neutral) 
-                # unless it was already detected as High/Crisis by the detector itself
-                if emotion_int_level < 3:
-                    emotion_int_level = 0
-                    curhat_level = 'none'
-        
-        # Save analysis
-        if user_id:
-            try:
-                emotion_log = EmotionLog(user_id=user_id, emotion_score=float(emotional_score), emotion_level=emotion_int_level)
-                db.session.add(emotion_log)
-                db.session.commit()
-            except: db.session.rollback()
-
-        # ---------------------------------------------------------
-        # LAYER 2: RETRIEVAL LAYER (Knowledge Base)
-        # ---------------------------------------------------------
-        knowledge_context = ""
-        kb_direct_answer = ""
-        # Only run retrieval if it's NOT purely an emotional curhat
-        if 'info_seeking' in intents or 'general' in intents:
-            try:
-                # Retrieve from KB (FAQ)
-                kb_match = RetrievalService.retrieve_from_kb(message)
-                if kb_match:
-                    kb_content = kb_match.get('message', '')
-                    knowledge_context += f"Knowledge Base Info: {kb_content}\n"
-                    kb_direct_answer = kb_content
-                
-                # Retrieve from Articles
-                articles = RetrievalService.retrieve_from_articles(message)
-                if articles:
-                    article_summaries = " | ".join([f"{a.title}: {a.excerpt}" for a in articles])
-                    knowledge_context += f"Related Articles: {article_summaries}\n"
-            except Exception as e:
-                logger.error(f"Retrieval Layer Error: {str(e)}")
-
-        # ---------------------------------------------------------
-        # LAYER 3: RESPONSE GENERATOR LAYER
-        # ---------------------------------------------------------
-        history = []
-        if user_id:
-            try:
-                past_messages = ChatMessage.query.filter(ChatMessage.user_id == user_id, ChatMessage.response.isnot(None))\
-                    .order_by(ChatMessage.created_at.desc()).limit(4).all()
-                past_messages.reverse()
-                for msg in past_messages:
-                    history.append({"role": "user", "content": msg.message})
-                    history.append({"role": "assistant", "content": msg.response})
-            except: pass
-
-        final_response_text = ""
-        decision_reasoning = f"Result: Score {emotional_score}, Level {curhat_level}. "
-        if knowledge_context:
-            decision_reasoning += "Layer 2 context found. "
-
-        max_retries = 2
-        for attempt in range(max_retries + 1):
-            ai_response = AIService.get_response(
-                message, 
-                emotion_level=emotion_int_level, 
-                history=history,
-                services_info=knowledge_context
-            )
-            
-            if ai_response.get("is_connection_error"):
-                final_response_text = ai_response.get("message", "Maaf, sepertinya aku sedang mengalami gangguan koneksi. Aku tetap di sini menemanimu, ceritakan saja dulu ya.")
-                break
-
-            raw_text = ai_response.get("message", "")
-            is_valid, validated_text = ChatbotService._validate_output(raw_text, emotion_int_level, is_faq=('info_seeking' in intents))
-            
-            if is_valid:
-                final_response_text = validated_text
-                break
-            elif attempt == max_retries:
-                # Fallback Responses (Static Smoothing if AI fails validation)
-                import random
-                fallbacks = {
-                    0: [
-                        "Aku di sini untuk mendengarkan, ceritakan saja apa yang sedang membebani pikiranmu.",
-                        "Terima kasih sudah berbagi. Aku siap menemani dan mendengarkan keluh kesahmu.",
-                        "Aku perhatikan kamu sedang ingin bercerita. Silakan saja, aku akan menyimak dengan baik.",
-                        "Apa pun yang kamu rasakan saat ini, aku di sini untuk memberikan dukungan padamu."
-                    ],
-                    1: [
-                        "Aku mengerti perasaanmu, sepertinya hari ini terasa cukup berat ya? Aku ada di sini untukmu.",
-                        "Wajar sekali jika kamu merasa begitu. Kadang memang ada hari-hari yang tidak mudah untuk dilewati.",
-                        "Aku menangkap kegelisahanmu. Mari kita lalui ini bersama-sama, satu per satu.",
-                        "Terima kasih sudah jujur dengan perasaanmu. Aku akan tetap di sini menemanimu."
-                    ],
-                    2: [
-                        "Aku bisa merasakan apa yang kamu lalui. Coba kita tarik napas pelan yuk untuk sedikit meringankan beban di dada.",
-                        "Situasi ini pasti tidak mudah bagimu. Mungkin menarik napas dalam bisa sedikit membantumu merasa lebih tenang saat ini.",
-                        "Aku di sini bersamamu. Jangan ragu untuk mencurahkan semuanya, karena perasaanmu itu valid dan penting.",
-                        "Kadang mengeluarkan apa yang ada di pikiran bisa membuat kita merasa sedikit lebih lega. Ceritakan saja ya."
-                    ],
-                    3: [
-                        "Aku sangat menghargai keberanianmu bercerita. Kondisi yang kamu hadapi saat ini sepertinya butuh perhatian lebih dari ahlinya.",
-                        "Perasaanmu sangat valid, dan kamu tidak harus menanggung ini sendirian. Mengobrol dengan psikolog mungkin bisa membantumu.",
-                        "Aku di sini mendukungmu, tapi aku juga sangat menyarankan kamu untuk mencari bantuan profesional agar kondisimu lebih terjaga.",
-                        "Kamu luar biasa sudah bertahan sejauh ini. Mungkin sekarang saatnya memberikan ruang bagi psikolog untuk membantumu pulih."
-                    ],
-                    4: [
-                        "Aku sangat peduli dengan keselamatanmu. Mohon segera hubungi layanan darurat 119 atau orang terdekat yang kamu percaya sekarang.",
-                        "Keamananmu adalah prioritas utama saat ini. Tolong jangan sendirian, hubungi bantuan darurat atau pihak berwenang segera ya.",
-                        "Aku mendengarmu, tapi tolong cari bantuan fisik segera. Kamu bisa menghubungi hotline darurat untuk mendapatkan perlindungan.",
-                        "Situasi ini sangat serius. Tolong segera cari bantuan dari orang di sekitarmu atau hubungi layanan bantuan krisis segera."
-                    ]
+    # 3. RESPONSE TEMPLATES BY EMOTION LEVEL AND CONTEXT
+    # Setiap response memiliki struktur: Empathy + Context + Validation + Question (Maks 4 kalimat)
+    RESPONSE_TEMPLATES = {
+        "CRISIS": {
+            "general": [
+                {
+                    "empathy": "Aku sangat khawatir dengan apa yang kamu rasakan saat ini.",
+                    "context": "Perasaan ini sangat berat dan kamu tidak harus menghadapinya sendirian.",
+                    "validation": "Sangat penting untuk segera mencari bantuan dari orang terpercaya atau tenaga profesional.",
+                    "question": "Apakah ada seseorang yang bisa kamu hubungi sekarang?"
+                },
+                {
+                    "empathy": "Terima kasih sudah mau jujur dengan apa yang kamu rasakan. Aku sangat peduli dengan keselamatanmu.",
+                    "context": "Pikiran untuk menyakiti diri sendiri menunjukkan betapa dalamnya rasa sakit yang kamu tanggung.",
+                    "validation": "Kamu berhak mendapatkan bantuan dan dukungan profesional untuk melewati masa sulit ini.",
+                    "question": "Maukah kamu berjanji untuk tetap aman dan mencari bantuan profesional segera?"
                 }
-                # FAQ specific fallback if AI failed multiple times
-                if 'info_seeking' in intents and (emotion_int_level == 0 or kb_direct_answer):
-                    if kb_direct_answer:
-                        # Clean direct answer from referral words for safety in Level 0
-                        cleaned = kb_direct_answer
-                        for kw in ['booking', 'psikolog', 'jadwal', 'konsultasi', 'jadwalkan']:
-                            cleaned = re.sub(rf'\b{kw}\b', '', cleaned, flags=re.IGNORECASE)
-                        final_response_text = f"Aku dengerin kamu. {cleaned.strip()}"
-                    else:
-                        final_response_text = "Aku dengerin kamu. Secara umum, hal itu berkaitan dengan kesehatan mental yang perlu kita perhatikan bersama. Kamu boleh baca artikel-artikel di aplikasi ini untuk info lebih lengkap ya."
-                else:
-                    options = fallbacks.get(emotion_int_level, ["Aku masih di sini nemenin kamu, ceritain aja pelan-pelan ya."])
-                    final_response_text = random.choice(options)
+            ]
+        },
+        "HIGH": {
+            "self": [
+                {
+                    "empathy": "Aku bisa merasakan perasaan itu pasti berat.",
+                    "context": "Merasa tidak berguna atau membandingkan diri dengan orang lain memang bisa sangat menyakitkan.",
+                    "validation": "Wajar kalau kamu merasa seperti itu.",
+                    "question": "Apa yang membuat kamu mulai merasa seperti itu?"
+                },
+                {
+                    "empathy": "Kedengarannya ini benar-benar berat buat kamu.",
+                    "context": "Ketika kita merasa orang lain lebih baik, kita bisa jadi meragukan diri sendiri.",
+                    "validation": "Perasaan seperti itu sangat manusiawi.",
+                    "question": "Dalam situasi apa kamu paling sering merasa seperti ini?"
+                }
+            ],
+            "work": [
+                {
+                    "empathy": "Itu pasti terasa sangat melelahkan buat kamu.",
+                    "context": "Ketika atasan atau pekerjaan menuntut banyak hal, tekanan mental bisa jadi sangat berat.",
+                    "validation": "Wajar banget kalau kamu merasa stres atau kewalahan menghadapi situasi di kantor.",
+                    "question": "Bagian mana dari tuntutan pekerjaan ini yang paling membuat kamu merasa tertekan?"
+                }
+            ],
+            "general": [
+                {
+                    "empathy": "Aku benar-benar merasakan apa yang sedang kamu lalui saat ini.",
+                    "context": "Kondisi yang sedang kamu hadapi memang bukan hal yang mudah untuk dilewati sendiri.",
+                    "validation": "Tidak apa-apa jika saat ini kamu merasa sedang tidak baik-baik saja.",
+                    "question": "Apa hal spesifik yang paling membebani pikiranmu hari ini?"
+                }
+            ]
+        },
+        "MEDIUM": {
+            "general": [
+                {
+                    "empathy": "Kedengarannya ada hal yang cukup mengganggu perasaanmu.",
+                    "context": "Perasaan sedih seperti itu sangat wajar dalam situasi yang kamu lalui.",
+                    "validation": "Kadang membantu untuk membicarakannya agar bebanmu sedikit berkurang.",
+                    "question": "Mau cerita apa yang membuat kamu merasa sedih atau tidak nyaman hari ini?"
+                },
+                {
+                    "empathy": "Aku bisa merasakan ada rasa tidak enak yang sedang kamu pendam di hati.",
+                    "context": "Sangat normal untuk merasa emosional ketika menghadapi masalah yang pelik.",
+                    "validation": "Jangan ragu untuk menumpahkan apa yang kamu rasakan, aku siap mendengarkan.",
+                    "question": "Sejak kapan kamu mulai merasa sedih seperti ini?"
+                }
+            ],
+            "family": [
+                {
+                    "empathy": "Aku mengerti, masalah dengan keluarga seringkali menjadi beban yang paling berat.",
+                    "context": "Menghadapi situasi di rumah atau tekanan dari orang tua memang sangat menantang.",
+                    "validation": "Wajar kalau kamu merasa sedih atau tertekan karena kondisi di rumah sedang tidak baik.",
+                    "question": "Apa yang biasanya terjadi saat kamu sedang berselisih dengan orang tua?"
+                }
+            ]
+        },
+        "LOW": {
+            "general": [
+                {
+                    "empathy": "Kedengarannya kamu lagi cukup lelah hari ini.",
+                    "context": "Wajar kalau kamu merasa capek setelah aktivitas yang padat seharian.",
+                    "validation": "Mungkin kamu bisa istirahat sejenak untuk mengembalikan energimu.",
+                    "question": "Apa yang biasanya bikin kamu merasa lebih rileks saat sedang merasa lelah?"
+                },
+                {
+                    "empathy": "Aku dengar kamu sedang merasa sedikit penat ya.",
+                    "context": "Rasa lelah itu pertanda bahwa tubuh dan pikiranmu butuh waktu untuk jeda sejenak.",
+                    "validation": "Tidak apa-apa untuk tidak produktif selama beberapa saat agar kamu bisa pulih.",
+                    "question": "Ada hal seru yang ingin kamu lakukan nanti untuk menyegarkan pikiranmu?"
+                }
+            ]
+        }
+    }
 
-        # Final Save
-        if user_id:
-            try:
-                chat_msg = ChatMessage(user_id=user_id, message=message, response=final_response_text, sender='user', emotion_level=emotion_int_level)
-                db.session.add(chat_msg)
-                db.session.commit()
-            except: pass
+    @staticmethod
+    def _normalize_text(text):
+        text = text.lower()
+        # Typo Handling
+        typos = {
+            "caepe": "capek", "cape": "capek",
+            "negrasa": "merasa", "mgrasa": "merasa",
+            "khiantai": "khianati", "dkhianati": "dikhianati",
+            "ortu": "orang tua", "orangtuaku": "orang tua",
+            "ga berguna": "tidak berguna", "g berguna": "tidak berguna"
+        }
+        for typo, correct in typos.items():
+            text = text.replace(typo, correct)
+        return text
 
+    @staticmethod
+    def process_message(message, memory=None):
+        if memory is None:
+            memory = {
+                "last_emotion": "",
+                "last_context": "",
+                "last_response": ""
+            }
+        return ChatbotService.process_user_input(message, memory)
+
+    @staticmethod
+    def process_user_input(text, memory):
+        # 1. Normalize
+        normalized_text = ChatbotService._normalize_text(text)
+        
+        # 2. Detect Emotion (CRISIS Priority inside)
+        emotion_level, score = ChatbotService._detect_emotion(normalized_text)
+        
+        # 3. Detect Context
+        current_context = ChatbotService._detect_context(normalized_text)
+        
+        # Context Persistence
+        if current_context == "general" and memory.get("last_context"):
+            current_context = memory.get("last_context")
+        
+        # 4 & 5. Select Template & Avoid Repetition
+        response_text = ChatbotService._generate_specific_response(emotion_level, current_context, memory)
+        
+        # 6. Update Memory
+        updated_memory = {
+            "last_emotion": emotion_level,
+            "last_context": current_context,
+            "last_response": response_text
+        }
+        
         return {
-            "source": "hybrid_ai",
-            "message": str(final_response_text),
-            "confidence_score": 0.9,
-            "intents": intents,
-            "emotional_score": emotional_score,
-            "curhat_level": curhat_level,
-            "decision_reasoning": decision_reasoning
+            "reply": response_text,
+            "emotion": emotion_level,
+            "context": current_context,
+            "memory": updated_memory
         }
 
     @staticmethod
-    def _detect_intents(message):
-        """
-        Detect multiple intents of the message.
-        """
-        msg = message.lower()
-        intents = []
+    def _detect_emotion(text):
+        text_lower = text.lower()
         
-        # Information seeking keywords
-        info_kws = ['biaya', 'harga', 'bayar', 'jadwal', 'jam operasional', 'buka', 'booking', 'daftar', 'janji temu', 'psikolog', 'psikologis', 'apa itu', 'bagaimana', 'tanya', 'info', 'artikel', 'penjelasan']
-        if any(kw in msg for kw in info_kws):
-            intents.append('info_seeking')
+        # 1. CRISIS PRIORITY (Highest Priority)
+        if any(w in text_lower for w in ChatbotService.CRISIS_KEYWORDS):
+            return "CRISIS", 100
             
-        # Emotional keywords (Curhat)
-        emotional_kws = [
-            'sedih', 'cemas', 'takut', 'marah', 'kecewa', 
-            'lelah', 'capek', 'bosan', 'penat', 'pusing',
-            'stres', 'overthinking', 'overthiking', 'bingung', 'linglung',
-            'putus asa', 'tidak berguna', 'ingin menyerah', 'nyerah',
-            'ingin mati', 'tidak kuat', 'tidak sanggup', 'mending mati',
-            'tidak tahan', 'tidak berharga', 'hampa', 'kosong', 'ingin menghilang', 'capek hidup'
-        ]
-        if any(kw in msg for kw in emotional_kws):
-            intents.append('emotional')
+        # 2. HIGH
+        if any(w in text_lower for w in ["gagal", "tidak berguna", "ga berguna", "hancur", "kecewa berat"]):
+            return "HIGH", 70
             
-        # Crisis-specific keywords (Immediate Level 4)
-        crisis_kws = ['ingin mati', 'mending mati', 'ingin menghilang', 'bunuh diri', 'akhiri hidup']
-        if any(kw in msg for kw in crisis_kws):
-            intents.append('crisis')
+        # 3. MEDIUM (Sedih/Emosional)
+        if any(w in text_lower for w in ["sedih", "marah", "takut", "kecewa", "bingung"]):
+            return "MEDIUM", 40
             
-        if not intents:
-            intents.append('general')
+        # 4. LOW (Capek/Lelah)
+        if any(w in text_lower for w in ["capek", "lelah", "bosan", "pusing", "penat"]):
+            return "LOW", 20
             
-        return intents
+        return "LOW", 10 # Default fallback
 
     @staticmethod
-    def _validate_output(raw_text, level, is_faq=False):
-        """
-        Layer 3: Semantic & Structured Validator.
-        Parses JSON from AI and ensures it follows strict level rules.
-        """
-        import json
-        if not raw_text:
-            return False, "Aku di sini mendengarkanmu, ceritakan saja pelan-pelan."
-            
-        try:
-            # Extract JSON
-            start = raw_text.find('{')
-            end = raw_text.rfind('}') + 1
-            if start == -1 or end == 0:
-                return False, raw_text
-                
-            data = json.loads(raw_text[start:end])
-            
-            # 1. Structural Validation
-            # If level 0, it might be an FAQ that came from a higher historical level
-            if data.get('level') != level:
-                return False, f"Format level tidak sesuai (Expected {level}, got {data.get('level')})."
-
-            # 2. Semantic/Content Validation
-            natural_text = data.get('natural_response', "")
-            combined_all = " ".join([str(v) for k, v in data.items() if k != 'level'])
-            text_to_validate = combined_all.lower()
-            
-            coping_kws = ['napas', 'tarik napas', 'grounding', 'journaling', 'benda di sekitar', 'hitung', 'relaksasi', 'teknik', 'coping', 'coba lakukan']
-            referral_kws = ['psikolog', 'profesional', 'konsultasi', 'bantuan ahli', 'layanan ahli', 'booking', 'janji temu', 'cari bantuan', 'jadwalkan']
-            crisis_kws = ['darurat', 'hotline', 'bantuan segera', 'keselamatan', 'nyawa', 'segera hubungi']
-
-            # LEVEL 0, 1, 2: Strict Prohibition of Booking/Psychologist suggestions
-            if level <= 2:
-                if any(kw in text_to_validate for kw in referral_kws):
-                     return False, f"L{level} leakage (Proactive referral/psychologist detected)."
-                if any(kw in text_to_validate for kw in crisis_kws):
-                    return False, f"L{level} leakage (Crisis detected)."
-                return True, natural_text if natural_text else combined_all
-
-            # LEVEL 3: HIGH - WAJIB Referral/Professional support
-            if level == 3:
-                # Should mention psychologist or professional help
-                if not any(kw in text_to_validate for kw in referral_kws):
-                     return False, "L3 missing referral/booking recommendation."
-                return True, natural_text if natural_text else combined_all
-
-            # LEVEL 4: CRISIS - WAJIB Crisis Info, NO Referral (only Hotline)
-            if level == 4:
-                if any(kw in text_to_validate for kw in referral_kws):
-                     return False, "L4 leakage (Technical referral detected instead of Crisis Hotline)."
-                if not any(kw in text_to_validate for kw in crisis_kws):
-                    return False, "L4 missing crisis/emergency information."
-                return True, natural_text if natural_text else combined_all
-
-            return True, natural_text if natural_text else combined_all
-
-        except Exception as e:
-            logger.error(f"Validator Error: {str(e)}")
-            return False, raw_text
+    def _detect_context(text):
+        for context, keywords in ChatbotService.CONTEXT_KEYWORDS.items():
+            if any(kw in text for kw in keywords):
+                return context
+        return "general"
 
     @staticmethod
-    def _calculate_progression_level(user_id, current_level):
-        """
-        Calculate escalated emotional level based on history.
-        Uses emotional progression tracking to detect sustained distress or spikes.
-        """
-        if not user_id:
-            return current_level
+    def _generate_specific_response(level, context, memory):
+        level_templates = ChatbotService.RESPONSE_TEMPLATES.get(level, ChatbotService.RESPONSE_TEMPLATES["LOW"])
+        templates = level_templates.get(context, [])
+        
+        # Fallback to general in the same level
+        if not templates:
+            templates = level_templates.get("general", [])
             
-        try:
-            # Get last 4 emotion logs (recent history)
-            recent_logs = EmotionLog.query.filter_by(user_id=user_id)\
-                .order_by(EmotionLog.created_at.desc())\
-                .limit(4).all()
-            
-            if not recent_logs or len(recent_logs) < 2:
-                return current_level
-                
-            # Convert to list of levels (newest first)
-            history = [log.emotion_level for log in recent_logs]
-            
-            # 1. ESCALATION: Sustained Distress
-            # If at least 2 of last 4 messages are Level 2+, escalate to Level 3 (HIGH)
-            high_distress_count = sum(1 for lvl in history if lvl >= 2)
-            if high_distress_count >= 2 and current_level < 3:
-                return 3
-                
-            # 2. SPIKE DETECTION: Rapid Jump
-            # If jumps from 0/1 to 2+ in one turn, it's a spike (Direct to Level 3)
-            if len(history) >= 2:
-                prev_level = history[1]
-                if prev_level <= 1 and current_level >= 2:
-                    return 3
-            
-            # 3. SAFETY FIRST: Never down-level if CRISIS was detected
-            if any(lvl == 4 for lvl in history) and current_level < 4:
-                # If recently in crisis, stay at least at HIGH level for safety
-                return max(current_level, 3)
-                
-            return current_level
-            
-        except Exception as e:
-            logger.error(f"Error calculating progression: {str(e)}")
-            return current_level
+        if not templates:
+            return "Aku di sini mendengarkanmu. Ceritakan saja lebih lanjut apa yang kamu rasakan."
+
+        last_resp = memory.get("last_response", "")
+        filtered = [t for t in templates if ChatbotService._assemble(t) != last_resp]
+        
+        selected = random.choice(filtered if filtered else templates)
+        return ChatbotService._assemble(selected)
+
+    @staticmethod
+    def _assemble(t):
+        return f"{t['empathy']} {t['context']} {t['validation']} {t['question']}"

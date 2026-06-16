@@ -281,26 +281,26 @@ const AdminLanding = () => {
                     />
                   </div>
                   <button onClick={() => { setFaqForm({ question: '', answer: '', category: 'umum', is_active: true }); setShowFaqForm(true); }} className="bg-brand-blue text-white px-8 py-4 rounded-2xl transition-all font-black uppercase tracking-[0.2em] flex items-center gap-3 text-[10px] shadow-xl hover:bg-slate-900 hover:-translate-y-1 active:scale-95 italic border border-white/20 shrink-0">
-                    <Plus size={18} strokeWidth={3} /> Tambah FAQ
+                    <Plus size={18} strokeWidth={3} /> TAMBAH FAQ
                   </button>
                 </div>
-                <div className="grid grid-cols-1 gap-6">
+                <div className="grid grid-cols-1 gap-6 pb-20">
                   {faqs.filter(f => 
                     f.question.toLowerCase().includes(faqSearchQuery.toLowerCase()) || 
                     f.answer.toLowerCase().includes(faqSearchQuery.toLowerCase())
                   ).map(f => (
-                    <div key={f.id} className="bg-white rounded-[2.5rem] border-2 border-slate-100 shadow-lg p-10 group hover:border-brand-blue transition-all relative overflow-hidden">
-                      <div className="flex items-start justify-between mb-4 relative z-10">
-                        <div className="flex items-center gap-5">
-                          <span className="px-4 py-1.5 bg-brand-soft-blue text-brand-blue rounded-xl text-[9px] font-black uppercase tracking-[0.2em] border border-brand-blue/10 italic shrink-0">{f.category}</span>
-                          <h3 className="font-black text-slate-900 text-lg uppercase tracking-tight italic leading-tight">{f.question}</h3>
+                    <div key={f.id} className="bg-white rounded-[3rem] border-2 border-slate-100 shadow-xl p-10 group hover:border-brand-blue transition-all relative overflow-hidden">
+                      <div className="flex items-start justify-between mb-8 relative z-10">
+                        <div className="space-y-6 flex-1">
+                          <span className="px-5 py-2 bg-brand-soft-blue/30 text-brand-blue rounded-xl text-[10px] font-black uppercase tracking-[0.2em] border border-brand-blue/10 italic shrink-0">Layanan</span>
+                          <h3 className="font-black text-slate-900 text-2xl uppercase tracking-tighter italic leading-tight">{f.question}</h3>
+                          <p className="text-base text-slate-500 font-bold leading-relaxed italic opacity-80">{f.answer}</p>
                         </div>
-                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-all shrink-0">
-                          <button onClick={() => { setFaqForm(f); setShowFaqForm(true); }} className="p-3 bg-slate-50 text-slate-400 hover:text-brand-blue hover:bg-white rounded-xl transition-all shadow-sm border border-slate-100"><Pencil size={18} /></button>
-                          <button onClick={() => handleDeleteFaq(f.id)} className="p-3 bg-red-50 text-slate-400 hover:text-brand-red hover:bg-white rounded-xl transition-all shadow-sm border border-red-100"><Trash2 size={18} /></button>
+                        <div className="flex gap-3 opacity-0 group-hover:opacity-100 transition-all shrink-0">
+                          <button onClick={() => { setFaqForm(f); setShowFaqForm(true); }} className="p-4 bg-slate-50 text-slate-400 hover:text-brand-blue hover:bg-white rounded-2xl transition-all shadow-sm border border-slate-100"><Pencil size={18} /></button>
+                          <button onClick={() => handleDeleteFaq(f.id)} className="p-4 bg-red-50 text-slate-400 hover:text-brand-red hover:bg-white rounded-2xl transition-all shadow-sm border border-red-100"><Trash2 size={18} /></button>
                         </div>
                       </div>
-                      <p className="text-base text-slate-600 font-bold leading-relaxed italic opacity-80 pl-[104px]">{f.answer}</p>
                     </div>
                   ))}
                 </div>
@@ -405,13 +405,13 @@ const AdminLanding = () => {
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
           <div className="bg-white rounded-[3rem] shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in duration-300">
             <div className="p-8 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <h3 className="text-xl font-black text-slate-900 uppercase italic tracking-tight">FAQ Configuration</h3>
+              <h3 className="text-xl font-black text-slate-900 uppercase italic tracking-tight">FAQ CONFIGURATION</h3>
               <button onClick={() => setShowFaqForm(false)} className="p-2 hover:bg-slate-200 rounded-full transition-colors"><X size={20} /></button>
             </div>
             <form onSubmit={handleSaveFaq} className="p-10 space-y-8">
               <div className="grid grid-cols-1 gap-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-brand-blue uppercase tracking-widest ml-2">Pertanyaan</label>
+                  <label className="text-[10px] font-black text-brand-blue uppercase tracking-widest ml-2">PERTANYAAN</label>
                   <input 
                     type="text" 
                     value={faqForm.question} 
@@ -421,7 +421,7 @@ const AdminLanding = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-brand-blue uppercase tracking-widest ml-2">Jawaban</label>
+                  <label className="text-[10px] font-black text-brand-blue uppercase tracking-widest ml-2">JAWABAN</label>
                   <textarea 
                     rows={4}
                     value={faqForm.answer} 
@@ -433,7 +433,7 @@ const AdminLanding = () => {
               </div>
               <div className="flex gap-4 pt-4">
                 <button type="submit" className="flex-1 bg-brand-blue text-white py-5 rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl shadow-brand-blue/20 hover:bg-slate-900 transition-all flex items-center justify-center gap-3 italic border border-white/20">
-                  <Save size={18} strokeWidth={3} /> Simpan FAQ
+                  <Save size={18} strokeWidth={3} /> SIMPAN FAQ
                 </button>
               </div>
             </form>

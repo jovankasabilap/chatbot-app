@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI - Join Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#1D4ED8',
+                            'soft-blue': '#EFF6FF',
+                            'dark-blue': '#1E3A8A'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '3.5rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
+        .register-card { box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.1); }
+        .input-field { background-color: #F8FAFC; border: 1px solid #F1F5F9; border-radius: 2rem; padding: 1.25rem 2rem; font-weight: 800; font-style: italic; color: #1E3A8A; outline: none; transition: all 300ms; }
+        .input-field:focus { border-color: #1D4ED8; background-color: white; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 selection:bg-brand-blue selection:text-white">
+
+    <div class="w-full max-w-2xl bg-white rounded-[4rem] register-card overflow-hidden flex flex-col items-center p-12 md:p-16 space-y-10">
+        
+        <!-- Header -->
+        <div class="flex flex-col items-center space-y-6">
+            <div class="w-20 h-24 rounded-full bg-white shadow-xl flex items-center justify-center p-4 border border-slate-50">
+                <img src="../../dist/logo-copin.jpeg" alt="Logo" class="w-full h-full object-contain">
+            </div>
+            
+            <div class="text-center space-y-4">
+                <h1 class="text-3xl font-black text-[#1E3A8A] tracking-tighter italic uppercase">
+                    BERGABUNG <span class="text-brand-blue/40">NODE CPI</span>
+                </h1>
+                <div class="bg-slate-50 border border-slate-100 px-6 py-1.5 rounded-full inline-flex items-center gap-2">
+                    <span class="w-2 h-2 bg-slate-200 rounded-full"></span>
+                    <span class="text-[9px] font-black text-slate-300 uppercase tracking-[0.2em] italic">SECURE MENTAL NETWORK</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <form class="w-full space-y-6">
+            <!-- Full Name -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 text-slate-300 ml-6">
+                    <i data-lucide="user" size="14" strokeWidth="3"></i>
+                    <label class="text-[10px] font-black uppercase tracking-widest italic">NAMA LENGKAP</label>
+                </div>
+                <input type="text" class="w-full input-field">
+            </div>
+
+            <!-- Username -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 text-slate-300 ml-6">
+                    <i data-lucide="at-sign" size="14" strokeWidth="3"></i>
+                    <label class="text-[10px] font-black uppercase tracking-widest italic">IDENTITAS NODE (USERNAME)</label>
+                </div>
+                <input type="text" class="w-full input-field">
+            </div>
+
+            <!-- Email -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 text-slate-300 ml-6">
+                    <i data-lucide="mail" size="14" strokeWidth="3"></i>
+                    <label class="text-[10px] font-black uppercase tracking-widest italic">EMAIL SECURE</label>
+                </div>
+                <input type="email" class="w-full input-field">
+            </div>
+
+            <!-- Password -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 text-slate-300 ml-6">
+                    <i data-lucide="lock" size="14" strokeWidth="3"></i>
+                    <label class="text-[10px] font-black uppercase tracking-widest italic">KUNCI KEAMANAN</label>
+                </div>
+                <input type="password" class="w-full input-field">
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 text-slate-300 ml-6">
+                    <i data-lucide="lock-keyhole" size="14" strokeWidth="3"></i>
+                    <label class="text-[10px] font-black uppercase tracking-widest italic">KONFIRMASI KUNCI</label>
+                </div>
+                <input type="password" class="w-full input-field">
+            </div>
+
+            <!-- Terms -->
+            <div class="flex items-center gap-3 px-6">
+                <input type="checkbox" class="w-5 h-5 rounded-lg border-2 border-slate-100 text-brand-blue transition-all">
+                <label class="text-[10px] font-black text-slate-300 uppercase italic">Setuju dengan <span class="text-brand-blue/30 border-b border-brand-blue/20">Syarat & Ketentuan</span></label>
+            </div>
+
+            <!-- Submit Button (Added for functionality) -->
+            <div class="pt-4">
+                <button type="button" onclick="window.location.href='login_page_exact.html'" class="w-full bg-[#1D4ED8] text-white py-6 rounded-[2.5rem] font-black text-sm uppercase italic tracking-widest shadow-xl shadow-blue-500/20 hover:scale-[1.02] transition-all">
+                    CREATE SECURE NODE
+                </button>
+            </div>
+        </form>
+
+        <p class="text-[10px] font-black text-slate-300 uppercase italic">
+            Sudah memiliki node? <a href="login_page_exact.html" class="text-brand-blue ml-2">Akses Sekarang</a>
+        </p>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

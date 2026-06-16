@@ -1,0 +1,65 @@
+@startuml
+title Use Case Diagram - Sistem Chatbot Hybrid Kesehatan Mental
+left to right direction
+skinparam actorStyle awesome
+
+actor "User (Pasien)" as User
+actor "Psikolog" as Psikolog
+actor "Admin" as Admin
+
+rectangle "Sistem Platform Kesehatan Mental" {
+    ' Auth
+    (Login) as UC_Login
+    (Registrasi Akun) as UC_Reg
+    
+    ' User Features
+    (Melihat Informasi Biro & Layanan) as UC_Info
+    (Membaca Artikel Edukasi) as UC_Article
+    (Berinteraksi dengan Chatbot) as UC_Chat
+    (Booking Konsultasi) as UC_Booking
+    (Melakukan Screening Mandiri) as UC_Screening
+    
+    ' Chatbot Internal
+    (Deteksi Emosi & Distress) as UC_Emotion
+    (Generate Respon Empatik) as UC_Empathy
+    
+    ' Admin Features
+    (Mengelola Data Psikolog & Jadwal) as UC_M_Psikolog
+    (Mengelola FAQ & Artikel) as UC_M_Content
+    (Monitoring Log & Statistik) as UC_Monitor
+    (Mengelola Layanan) as UC_M_Service
+    
+    ' Psikolog Features
+    (Melihat Jadwal Konsultasi) as UC_V_Schedule
+    (Melihat Data Booking) as UC_V_Booking
+    (Mengelola Catatan Klinis) as UC_Notes
+
+    ' Relations: Login
+    User --> UC_Login
+    Psikolog --> UC_Login
+    Admin --> UC_Login
+    
+    ' Relations: User
+    User --> UC_Reg
+    User --> UC_Info
+    User --> UC_Article
+    User --> UC_Chat
+    User --> UC_Booking
+    User --> UC_Screening
+    
+    ' Relations: Chatbot Includes
+    UC_Chat ..> UC_Emotion : <<include>>
+    UC_Chat ..> UC_Empathy : <<include>>
+    
+    ' Relations: Admin
+    Admin --> UC_M_Psikolog
+    Admin --> UC_M_Content
+    Admin --> UC_M_Service
+    Admin --> UC_Monitor
+    
+    ' Relations: Psikolog
+    Psikolog --> UC_V_Schedule
+    Psikolog --> UC_V_Booking
+    Psikolog --> UC_Notes
+}
+@enduml

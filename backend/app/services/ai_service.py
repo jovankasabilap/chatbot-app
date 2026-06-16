@@ -26,50 +26,47 @@ class AIService:
                 "JSON FORMAT: {\"level\": 1, \"natural_response\": \"...\"}\n"
                 "TONE: Empati ringan, hangat, dan terbuka.\n"
                 "FLOW: Akui pesan user -> Validasi perasaan -> Eksplorasi lembut.\n"
-                "RULES: MAX 2 kalimat. JANGAN memberikan saran atau teknik coping. FOKUS MENDENGARKAN."
+                "RULES: MAX 3 kalimat. Fokus pada mendengarkan dan memvalidasi."
             ),
             2: (
                 "LEVEL 2: MEDIUM (SEDANG) - EMPATI + SARAN RINGAN.\n"
                 "JSON FORMAT: {\"level\": 2, \"natural_response\": \"...\"}\n"
                 "TONE: Empati lebih dalam, suportif, dan menenangkan.\n"
                 "FLOW: Validasi perasaan -> Tawarkan satu saran ringan (napas/istirahat) -> Berikan dukungan.\n"
-                "RULES: 3 kalimat. WAJIB 1 saran relaksasi mandiri. DILARANG menyarankan psikolog."
+                "RULES: 3-4 kalimat. Boleh memberikan satu saran relaksasi sederhana."
             ),
             3: (
                 "LEVEL 3: HIGH (TINGGI) - EMPATI KUAT + VALIDASI + REKOMENDASI.\n"
                 "JSON FORMAT: {\"level\": 3, \"natural_response\": \"...\"}\n"
                 "TONE: Sangat empatik, serius, dan memvalidasi kondisi berat.\n"
-                "FLOW: Validasi kondisi serius -> Empati kuat -> Rekomendasi konsultasi psikolog sebagai langkah bijak.\n"
-                "RULES: 3-4 kalimat. WAJIB menyarankan psikolog secara halus dan empatik."
+                "FLOW: Validasi kondisi serius -> Empati kuat -> SARANKAN KONSULTASI PSIKOLOG.\n"
+                "RULES: 4-5 kalimat. Sarankan untuk menjadwalkan sesi dengan psikolog."
             ),
             4: (
                 "LEVEL 4: CRISIS (DARURAT) - EMPATI + BANTUAN DARURAT.\n"
                 "JSON FORMAT: {\"level\": 4, \"natural_response\": \"...\"}\n"
                 "TONE: Sangat peduli, tenang, dan fokus pada keselamatan.\n"
-                "FLOW: Empati sangat dalam -> Fokus pada keselamatan user -> Berikan info Hotline 119 segera.\n"
-                "RULES: 4 kalimat. FOKUS KESELAMATAN & HOTLINE. JANGAN beri saran motivasi/coping ringan."
+                "FLOW: Empati sangat dalam -> Info Hotline 119 -> Ajakan bantuan profesional.\n"
+                "RULES: Berikan nomor darurat 119 dan dorong user untuk mencari bantuan segera."
             )
         }
 
-        default_prompt = "LEVEL 0: NEUTRAL. JSON: {\"level\": 0, \"natural_response\": \"...\"}. Max 2 kalimat. Fokus pada informasi atau percakapan umum tanpa saran psikologis."
+        default_prompt = "LEVEL 0: NEUTRAL. JSON: {\"level\": 0, \"natural_response\": \"...\"}. Fokus pada percakapan umum dengan nada hangat."
         system_prompt = (
             "Role: AI Chatbot Kesehatan Mental - Corporate Psikologi Indonesia.\n"
             "PRINSIP UTAMA (Response Flow):\n"
-            "1. EMPATI (Wajib): Mulai dengan kalimat yang mencerminkan perasaan user (Contoh: 'Aku mengerti ini terasa berat...', 'Sepertinya kamu sedang merasa...').\n"
-            "2. VALIDASI: Pastikan user merasa didengar dan perasaannya diterima.\n"
-            "3. CONTEXT AWARENESS: Jika ada histori pesan, GABUNGKAN kondisi-kondisi yang disebutkan user (Contoh: 'Lelah dan susah fokus yang kamu rasakan itu wajar kok...').\n"
-            "4. FAQ HANDLING: Jika ada info dari Knowledge Base, jelaskan secara singkat dan hangat TERLEBIH DAHULU sebelum memberikan detail/artikel.\n"
-            "5. ANTI-REPETITION: Gunakan variasi struktur kalimat. HINDARI memulai dengan 'Aku di sini mendengarkanmu...' atau pola yang selalu sama.\n"
-            "6. ANTI-INTERROGATION: Tidak semua respon harus diakhiri dengan pertanyaan. Fokus pada validasi dan kehadiran.\n\n"
+            "1. EMPATI: Mulai dengan kalimat yang mencerminkan perasaan user secara variatif. Jangan selalu memakai kata yang sama.\n"
+            "2. VALIDASI: Pastikan user merasa didengar dan perasaannya diterima tanpa menghakimi.\n"
+            "3. CONTEXT AWARENESS: Gunakan histori pesan untuk menyambung pembicaraan agar terasa mengalir.\n"
+            "4. INFORMASI: Jika ada info dari Knowledge Base, sampaikan dengan bahasa yang hangat.\n"
+            "5. VARIASI: Gunakan struktur kalimat yang berbeda-beda setiap kali merespons.\n\n"
             "GAYA BAHASA:\n"
             "- Gunakan 'aku' dan 'kamu'.\n"
-            "- Bahasa Indonesia yang natural, hangat, dan tidak kaku.\n"
-            "- Chatbot harus terasa seperti teman yang peduli, bukan sistem yang bertanya-tanya.\n\n"
-            "DILARANG:\n"
-            "- Menggunakan kalimat: 'Aku di sini mendengarkanmu' (sudah terlalu sering).\n"
-            "- Menggunakan kalimat: 'Ada yang bisa saya bantu?', 'Saya mengerti', 'Mohon maaf'.\n"
-            "- Memberi motivasi kosong (toxic positivity).\n"
-            "- Mengakhiri setiap pesan dengan pertanyaan eksploratif.\n\n"
+            "- Bahasa Indonesia yang natural, hangat, dan santai (tidak kaku seperti robot).\n"
+            "- Chatbot harus terasa seperti teman yang peduli.\n\n"
+            "LARANGAN:\n"
+            "- Jangan menggunakan kalimat klise: 'Ada yang bisa saya bantu?', 'Mohon maaf'.\n"
+            "- Hindari memberi motivasi kosong atau toxic positivity.\n\n"
             "FORMAT OUTPUT: WAJIB JSON VALID {\"level\": X, \"natural_response\": \"...\"}\n\n"
             f"{level_prompts.get(emotion_level, default_prompt)}"
         )
@@ -87,13 +84,13 @@ class AIService:
         if provider == 'openai':
             url, model = "https://api.openai.com/v1/chat/completions", "gpt-3.5-turbo"
         else:
-            url, model = "https://api.groq.com/openai/v1/chat/completions", "llama-3.1-8b-instant"
+            url, model = "https://api.groq.com/openai/v1/chat/completions", "llama3-8b-8192"
 
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-        data = {"model": model, "messages": messages, "temperature": 0.7}
+        data = {"model": model, "messages": messages, "temperature": 0.8}
         
         try:
-            response = requests.post(url, headers=headers, json=data, timeout=8)
+            response = requests.post(url, headers=headers, json=data, timeout=10)
             if response.status_code == 200:
                 ai_msg = response.json()['choices'][0]['message']['content'].strip()
                 return {
@@ -103,11 +100,13 @@ class AIService:
                     "is_connection_error": False
                 }
             
-            logger.error(f"AI Error ({response.status_code}): {response.text}")
+            # Jika error, tampilkan kode error agar kita tahu masalahnya (API Key/Model/Quota)
+            error_detail = response.json().get('error', {}).get('message', 'Unknown Error')
+            logger.error(f"AI Error ({response.status_code}): {error_detail}")
             return {
                 "source": "ai", 
                 "confidence_score": 0.5, 
-                "message": "Aku tetep di sini buat kamu, boleh lanjut cerita pelan-pelan ya.",
+                "message": f"Maaf, AI sedang error ({response.status_code}). Silakan cek API Key Groq Anda.",
                 "is_connection_error": False
             }
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as ce:

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI Psychologist - Patient List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#0369A1',
+                            'soft-blue': '#F0F9FF',
+                            'emerald': '#059669',
+                            'pure-white': '#FFFFFF',
+                            'off-white': '#F8FAFC',
+                            'cream': '#FDF8F1',
+                            'dark-blue': '#0F172A',
+                            'vibrant-blue': '#1D4ED8'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-radius: 16px; font-weight: 800; text-transform: capitalize; letter-spacing: 0.02em; transition: all 300ms; color: #64748b; font-size: 13px; }
+        .sidebar-item:hover { background-color: #F1F5F9; color: #0369A1; }
+        .sidebar-item.active { background-color: #1D4ED8; color: white; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#F0F9FF] flex flex-col font-sans antialiased selection:bg-brand-soft-blue selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="h-24 bg-white border-b border-slate-100 flex items-center justify-between px-8 md:px-12 sticky top-0 z-[100] shadow-sm">
+        <div class="flex items-center gap-4 group cursor-pointer">
+            <div class="w-12 h-12 flex items-center justify-center">
+                <img src="../../dist/logo-copin.jpeg" alt="Logo" class="w-full h-full object-contain">
+            </div>
+            <div class="flex flex-col">
+                <span class="text-2xl font-black text-slate-900 tracking-tight leading-none uppercase italic">COPIN</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-2 h-2 bg-brand-blue rounded-full shadow-sm shadow-brand-blue/30"></span>
+                    <span class="text-[10px] font-black text-brand-blue uppercase tracking-[0.2em] italic">PROFESSIONAL</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-8">
+            <div class="flex items-center gap-4 border-r border-slate-200 pr-8">
+                <div class="flex flex-col items-end">
+                    <span class="text-sm font-black text-slate-900 italic lowercase tracking-tight leading-none">Jovanka Sabila Pertiwi</span>
+                    <span class="text-[10px] font-black text-brand-emerald uppercase tracking-widest italic leading-none mt-1">PSIKOLOG</span>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden border-2 border-white shadow-md">
+                    <img src="https://i.pravatar.cc/150?u=psychologist" alt="Avatar" class="w-full h-full object-cover">
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button class="flex items-center gap-3 bg-white border-2 border-slate-100 px-6 py-3 rounded-xl text-[11px] font-black text-slate-900 uppercase tracking-widest hover:bg-slate-50 transition-all">
+                    <i data-lucide="calendar" size="18" class="text-brand-blue" strokeWidth="2.5"></i>
+                    MY SCHEDULE
+                </button>
+                <a href="../user/landing_page_exact.html" class="flex items-center gap-3 bg-[#E11D48] px-6 py-3 rounded-xl text-[11px] font-black text-white uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg shadow-red-500/20 italic">
+                    <i data-lucide="log-out" size="18" strokeWidth="2.5"></i>
+                    LOGOUT
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex flex-1">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-white border-r border-slate-100 p-6 hidden lg:flex flex-col space-y-6 sticky top-24 h-[calc(100vh-96px)]">
+            <div class="w-full bg-[#0B1120] rounded-full p-4 flex items-center gap-4 border border-white/5 shadow-2xl relative mb-8">
+                <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-brand-emerald flex items-center justify-center shadow-[0_5px_15px_rgba(16,185,129,0.4)] border border-white/10">
+                    <i data-lucide="shield-check" size="20" class="text-white" strokeWidth="2.5"></i>
+                </div>
+                <div class="flex flex-col pr-4">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">ACCESS LEVEL</span>
+                    <span class="text-[13px] font-black text-white uppercase italic tracking-tighter leading-tight whitespace-nowrap">PSIKOLOG PROFESI...</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 space-y-2">
+                <a href="psikolog_dashboard_exact.html" class="sidebar-item">
+                    <i data-lucide="layout-dashboard" size="18" strokeWidth="2.5"></i> Dashboard Klinis
+                </a>
+                
+                <div class="pt-6 pb-2">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] px-6">Manajemen Sesi</p>
+                </div>
+                <a href="psikolog_schedule_exact.html" class="sidebar-item">
+                    <i data-lucide="calendar" size="18" strokeWidth="2.5"></i> Jadwal & Booking
+                </a>
+
+                <div class="pt-6 pb-2">
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] px-6">Validasi</p>
+                </div>
+                <a href="psikolog_review_artikel_exact.html" class="sidebar-item">
+                    <i data-lucide="book-open" size="18" strokeWidth="2.5"></i> Review Artikel
+                </a>
+            </nav>
+
+            <div class="mt-auto pt-8 border-t border-slate-50">
+                <div class="bg-slate-50 rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                        <span class="text-[10px] font-black text-slate-900 uppercase tracking-wider italic">SYSTEM LIVE</span>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-300">v2.1.0</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-8 md:p-12 space-y-12 max-w-7xl mx-auto w-full">
+            <section class="flex flex-col md:flex-row md:items-center justify-between gap-10">
+                <div class="space-y-2">
+                    <h1 class="text-4xl font-black text-slate-900 tracking-tighter uppercase italic leading-none">DAFTAR PASIEN</h1>
+                    <p class="text-slate-400 text-lg font-bold italic tracking-tight">Katalog pasien klinis yang berada di bawah pengawasan Anda.</p>
+                </div>
+                <div class="relative group w-full md:w-96">
+                    <i data-lucide="search" size="20" class="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-brand-emerald transition-colors" strokeWidth="2.5"></i>
+                    <input type="text" placeholder="Cari nama pasien..." class="w-full bg-white border-2 border-slate-50 p-5 pl-16 rounded-2xl text-[13px] font-bold text-slate-900 outline-none transition-all focus:border-brand-emerald/20 shadow-xl shadow-slate-200/20 italic">
+                </div>
+            </section>
+
+            <!-- Patient Grid -->
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Patient Card 1 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl space-y-8 group hover:-translate-y-2 transition-all duration-500">
+                    <div class="flex items-center gap-6">
+                        <div class="w-20 h-20 rounded-3xl overflow-hidden border-4 border-white shadow-xl">
+                            <img src="https://i.pravatar.cc/150?u=astri" alt="Patient" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-900 uppercase italic tracking-tight">ASTRI</h3>
+                            <p class="text-[10px] font-black text-brand-emerald uppercase tracking-widest italic leading-none mt-1">STATUS: AKTIF</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4 pt-4 border-t border-slate-50">
+                        <div class="flex items-center justify-between text-[11px] font-bold italic">
+                            <span class="text-slate-400 uppercase">Diagnosa Terakhir:</span>
+                            <span class="text-slate-900">General Anxiety Disorder</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-bold italic">
+                            <span class="text-slate-400 uppercase">Sesi Terakhir:</span>
+                            <span class="text-slate-900">18 Apr 2026</span>
+                        </div>
+                    </div>
+                    <button class="w-full bg-slate-900 text-white py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] italic shadow-lg hover:bg-brand-emerald transition-all">
+                        LIHAT REKAM MEDIS
+                    </button>
+                </div>
+
+                <!-- Patient Card 2 -->
+                <div class="bg-white p-10 rounded-[3.5rem] border-2 border-slate-50 shadow-xl space-y-8 group hover:-translate-y-2 transition-all duration-500">
+                    <div class="flex items-center gap-6">
+                        <div class="w-20 h-20 rounded-3xl overflow-hidden border-4 border-white shadow-xl grayscale">
+                            <img src="https://i.pravatar.cc/150?u=budi" alt="Patient" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-400 uppercase italic tracking-tight">BUDI SANTOSO</h3>
+                            <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest italic leading-none mt-1">STATUS: SELESAI</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4 pt-4 border-t border-slate-50">
+                        <div class="flex items-center justify-between text-[11px] font-bold italic">
+                            <span class="text-slate-400 uppercase">Diagnosa Terakhir:</span>
+                            <span class="text-slate-400">Burnout Syndrome</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-bold italic">
+                            <span class="text-slate-400 uppercase">Sesi Terakhir:</span>
+                            <span class="text-slate-400">10 Jan 2026</span>
+                        </div>
+                    </div>
+                    <button class="w-full bg-slate-100 text-slate-400 py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] italic hover:bg-slate-200 transition-all">
+                        ARSIP REKAM MEDIS
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+@startuml
+title Activity Diagram - Autentikasi (Login & Registrasi)
+skinparam conditionStyle diamond
+
+|Aktor|
+start
+if (Sudah punya akun?) then (Tidak)
+  :Pilih Menu Registrasi;
+  :Input Data (Username, Email, Password, Role);
+  |Sistem|
+  :Validasi & Simpan User ke Database;
+  |Aktor|
+  :Notifikasi Berhasil;
+endif
+
+:Input Kredensial Login;
+|Sistem|
+:Verifikasi Password & Role;
+if (Kredensial Valid?) then (Ya)
+  :Generate JWT Token;
+  :Redirect ke Dashboard (User/Admin/Psikolog);
+  stop
+else (Tidak)
+  :Tampilkan Error;
+  stop
+endif
+@enduml
+
+@startuml
+title Activity Diagram - Chatbot Hybrid & Screening
+skinparam conditionStyle diamond
+
+|User|
+start
+:Kirim Pesan;
+|Sistem Chatbot|
+:Analisis Skor Emosi (Layer 1);
+if (Distress Tinggi Detected?) then (Ya)
+  :Tawarkan Screening Mandiri;
+  |User|
+  if (Setuju?) then (Ya)
+    :Mulai Sesi Screening;
+    while (Ada Pertanyaan?) is (Ya)
+      :Jawab Pertanyaan;
+    endwhile
+    |Sistem Chatbot|
+    :Hitung Skor & Tampilkan Hasil;
+    stop
+  else (Tidak)
+    :Lanjut Chat Normal;
+  endif
+endif
+
+|Sistem Chatbot|
+:Cek FAQ/Knowledge Base;
+if (Jawaban Ditemukan?) then (Ya)
+  :Ambil Jawaban FAQ;
+else (Tidak)
+  :Cari Artikel Terkait (RAG);
+  :Generate Respon AI Empatik;
+endif
+:Tampilkan Balasan;
+|User|
+stop
+@enduml
+
+@startuml
+title Activity Diagram - Booking & Pembayaran
+skinparam conditionStyle diamond
+
+|User|
+start
+:Pilih Psikolog & Jadwal;
+:Konfirmasi Booking;
+|Sistem|
+:Buat Data Booking (Status: Pending);
+:Inisiasi Midtrans Snap;
+|Midtrans|
+:Tampilkan Interface Pembayaran;
+|User|
+:Bayar Melalui Metode Pilihan;
+|Midtrans|
+:Kirim Notifikasi Webhook;
+|Sistem|
+:Update Status (Confirmed/Paid);
+:Kirim Email Notifikasi;
+|User|
+:Terima Detail Jadwal;
+stop
+@enduml
+
+@startuml
+title Activity Diagram - Manajemen Jadwal (Psikolog)
+skinparam conditionStyle diamond
+
+|Psikolog|
+start
+:Buka Menu Manajemen Jadwal;
+if (Tindakan?) then (Setup Jadwal Baru)
+  :Input Hari & Jam Kerja;
+  :Tentukan Durasi Sesi & Buffer;
+  :Input Waktu Istirahat (Break);
+else (Edit/Blokir)
+  :Pilih Tanggal Spesifik;
+  :Tandai "Tidak Tersedia" (Cuti);
+endif
+|Sistem|
+:Simpan/Update Konfigurasi Jadwal;
+|Psikolog|
+:Melihat Tampilan Jadwal Terupdate;
+stop
+@enduml
+
+@startuml
+title Activity Diagram - Catatan Klinis
+skinparam conditionStyle diamond
+
+|Psikolog|
+start
+:Lihat Riwayat Booking Selesai;
+:Pilih Data Pasien;
+:Input Catatan Klinis & Diagnosis;
+if (Ada Dokumen Tambahan?) then (Ya)
+  :Upload File/Lampiran;
+else (Tidak)
+endif
+:Submit Catatan;
+|Sistem|
+:Simpan & Kunci Catatan;
+|Psikolog|
+:Opsional: Bagikan ke Dashboard User;
+stop
+@enduml
+
+@startuml
+title Activity Diagram - Admin (Monitoring & Konten)
+skinparam conditionStyle diamond
+
+|Admin|
+start
+if (Tujuan?) then (Kelola Konten)
+  :Pilih Menu Artikel/FAQ;
+  :Tambah/Edit/Hapus Data;
+  |Sistem|
+  :Update Knowledge Base;
+else (Monitoring)
+  :Buka Dashboard Statistik;
+  |Sistem|
+  :Ambil Data Log Emosi & Booking;
+  |Admin|
+  :Analisis Tren Kesehatan User;
+endif
+|Admin|
+stop
+@enduml
+
+@startuml
+title Activity Diagram - Pencarian Artikel (User)
+skinparam conditionStyle diamond
+
+|User|
+start
+:Buka Halaman Artikel;
+:Input Kata Kunci/Pilih Kategori;
+|Sistem|
+:Pencarian TF-IDF / Filter Database;
+:Tampilkan Hasil Relevan;
+|User|
+:Baca Artikel;
+if (Menarik?) then (Ya)
+  :Simpan ke Bookmark;
+else (Tidak)
+endif
+stop
+@enduml

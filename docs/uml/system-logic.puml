@@ -1,0 +1,73 @@
+@startuml
+title Sequence Diagram - Chatbot Interaction (RAG Flow)
+autonumber
+
+actor User
+participant "Frontend (React)" as FE
+participant "Backend (Flask)" as BE
+participant "ChatbotService" as CS
+participant "KnowledgeBase / FAQ" as KB
+participant "AI Service (LLM)" as AI
+database "MySQL" as DB
+
+User -> FE : Input Pesan
+FE -> BE : POST /api/chat (Token JWT)
+activate BE
+
+BE -> CS : process_message(message, user_id)
+activate CS
+
+CS -> CS : Layer 1: Detect Emotion
+CS -> DB : Simpan EmotionLog
+CS -> KB : Layer 2-3: Cek FAQ/Similarity
+activate KB
+KB --> CS : (Jawaban FAQ atau Null)
+deactivate KB
+
+alt Jawaban FAQ Ditemukan
+    CS --> BE : Return FAQ Answer
+else Jawaban FAQ Kosong
+    CS -> AI : Layer 4-6: Request AI (with Context RAG)
+    activate AI
+    AI --> CS : Return Empathetic Response
+    deactivate AI
+endif
+
+CS --> BE : Final Response
+deactivate CS
+
+BE -> DB : Simpan ChatMessage
+BE --> FE : JSON Response
+deactivate BE
+FE -> User : Tampilkan Balasan Chat
+@enduml
+
+@startuml
+title State Machine Diagram - Chatbot Conversation States
+
+[*] --> NormalChat
+
+state NormalChat {
+  [*] --> Idle
+  Idle --> Processing : User Send Message
+  Processing --> Idle : Send Response
+}
+
+NormalChat --> OfferingScreening : High Distress Detected
+OfferingScreening --> ScreeningInProgress : User Accept (Yes)
+OfferingScreening --> NormalChat : User Decline (No)
+
+state ScreeningInProgress {
+  [*] --> AskingQuestion
+  AskingQuestion --> AskingQuestion : Answer Submitted
+  AskingQuestion --> Evaluation : All Questions Answered
+}
+
+ScreeningInProgress --> BookingOffered : High Risk Result
+ScreeningInProgress --> NormalChat : Low/Medium Risk Result
+
+BookingOffered --> RedirectToBooking : User Accept (Yes)
+BookingOffered --> NormalChat : User Decline (No)
+
+RedirectToBooking --> [*]
+@enduml

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI Mockups Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#0369A1',
+                            'soft-blue': '#F0F9FF',
+                            'emerald': '#059669',
+                            'cream': '#FDF8F1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-brand-cream/30 flex items-center justify-center p-6 selection:bg-brand-soft-blue selection:text-white">
+    <div class="w-full max-w-4xl space-y-12">
+        <div class="text-center space-y-4">
+            <div class="w-20 h-20 rounded-[2rem] bg-brand-blue flex items-center justify-center text-white font-black italic border-4 border-white shadow-2xl mx-auto rotate-6">CPI</div>
+            <h1 class="text-5xl font-black text-slate-900 tracking-tighter uppercase italic leading-none">Mockup <span class="text-brand-blue">Portals</span></h1>
+            <p class="text-slate-500 font-bold italic">Pilih role untuk melihat interface yang telah dipisahkan.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- User Portal -->
+            <a href="user/landing_page_exact.html" class="group bg-white p-10 rounded-[3.5rem] border-2 border-slate-100 shadow-xl hover:-translate-y-4 transition-all duration-700 relative overflow-hidden flex flex-col items-center text-center space-y-6">
+                <div class="w-20 h-20 rounded-3xl bg-brand-soft-blue text-brand-blue flex items-center justify-center group-hover:bg-brand-blue group-hover:text-white transition-all shadow-lg">
+                    <i data-lucide="user" size="32" strokeWidth="2.5"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-black text-slate-900 uppercase italic tracking-tighter">User Portal</h2>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic leading-relaxed">Landing, Dashboard, Booking, Chat, Artikel</p>
+                </div>
+                <div class="text-[10px] font-black text-brand-blue uppercase tracking-widest italic opacity-0 group-hover:opacity-100 transition-all">Buka Portal &rarr;</div>
+            </a>
+
+            <!-- Admin Portal -->
+            <a href="admin/admin_dashboard_exact.html" class="group bg-white p-10 rounded-[3.5rem] border-2 border-slate-100 shadow-xl hover:-translate-y-4 transition-all duration-700 relative overflow-hidden flex flex-col items-center text-center space-y-6">
+                <div class="w-20 h-20 rounded-3xl bg-slate-100 text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition-all shadow-lg">
+                    <i data-lucide="shield-check" size="32" strokeWidth="2.5"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-black text-slate-900 uppercase italic tracking-tighter">Admin Portal</h2>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic leading-relaxed">Dashboard, User Management, Operational Hub</p>
+                </div>
+                <div class="text-[10px] font-black text-slate-900 uppercase tracking-widest italic opacity-0 group-hover:opacity-100 transition-all">Buka Portal &rarr;</div>
+            </a>
+
+            <!-- Psikolog Portal -->
+            <a href="psikolog/psikolog_dashboard_exact.html" class="group bg-white p-10 rounded-[3.5rem] border-2 border-slate-100 shadow-xl hover:-translate-y-4 transition-all duration-700 relative overflow-hidden flex flex-col items-center text-center space-y-6">
+                <div class="w-20 h-20 rounded-3xl bg-emerald-50 text-brand-emerald group-hover:bg-brand-emerald group-hover:text-white transition-all shadow-lg">
+                    <i data-lucide="stethoscope" size="32" strokeWidth="2.5"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-black text-slate-900 uppercase italic tracking-tighter">Psychologist</h2>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest italic leading-relaxed">Clinical Hub, Session Records, Patient History</p>
+                </div>
+                <div class="text-[10px] font-black text-brand-emerald uppercase tracking-widest italic opacity-0 group-hover:opacity-100 transition-all">Buka Portal &rarr;</div>
+            </a>
+        </div>
+
+        <div class="text-center">
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em] italic">Corporate Psikologi Indonesia &copy; 2026</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

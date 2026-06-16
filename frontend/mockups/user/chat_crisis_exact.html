@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPI Chat AI - Kondisi CRISIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            'blue': '#0369A1',
+                            'soft-blue': '#F0F9FF',
+                            'emerald': '#059669',
+                            'pure-white': '#FFFFFF',
+                            'off-white': '#F8FAFC',
+                            'cream': '#FDF8F1',
+                            'soft-green': '#ECFDF5',
+                            'soft-red': '#FEF2F2',
+                            'red': '#DC2626',
+                            'dark-blue': '#0F172A',
+                            'vibrant-blue': '#2563EB'
+                        }
+                    },
+                    borderRadius: {
+                        '4xl': '2rem',
+                        '5xl': '3rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .sidebar-item { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-radius: 16px; font-weight: 800; text-transform: capitalize; letter-spacing: 0.02em; transition: all 300ms; color: #64748b; font-size: 13px; }
+        .sidebar-item:hover { background-color: #F1F5F9; color: #0369A1; }
+        .sidebar-item.active { background-color: #1D4ED8; color: white; }
+    </style>
+</head>
+<body class="min-h-screen bg-[#FEE2E2] flex flex-col font-sans antialiased selection:bg-brand-soft-blue selection:text-white">
+
+    <nav class="h-24 bg-white border-b border-slate-100 flex items-center justify-between px-8 md:px-12 sticky top-0 z-[100] shadow-sm">
+        <div class="flex items-center gap-4 group cursor-pointer">
+            <div class="w-12 h-12 flex items-center justify-center">
+                <img src="../../dist/logo-copin.jpeg" alt="Logo" class="w-full h-full object-contain">
+            </div>
+            <div class="flex flex-col">
+                <span class="text-2xl font-black text-slate-900 tracking-tight leading-none uppercase italic">COPIN</span>
+                <div class="flex items-center gap-2 mt-1">
+                    <span class="w-2 h-2 bg-brand-red rounded-full"></span>
+                    <span class="text-[10px] font-black text-brand-red uppercase tracking-[0.2em] italic">PROFESSIONAL</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex flex-1">
+        <aside class="w-80 bg-white border-r border-slate-100 p-6 hidden lg:flex flex-col space-y-6 sticky top-24 h-[calc(100vh-96px)]">
+            <!-- Access Level Card -->
+            <div class="w-full bg-[#0B1120] rounded-full p-4 flex items-center gap-4 border border-white/5 shadow-2xl relative mb-8">
+                <div class="flex-shrink-0 w-12 h-12 rounded-2xl bg-[#2563EB] flex items-center justify-center shadow-[0_5px_15px_rgba(37,99,235,0.4)] border border-white/10">
+                    <i data-lucide="shield-check" size="20" class="text-white" strokeWidth="2.5"></i>
+                </div>
+                <div class="flex flex-col pr-4">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">ACCESS LEVEL</span>
+                    <span class="text-[13px] font-black text-white uppercase italic tracking-tighter leading-tight whitespace-nowrap">USER MEMBER</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 space-y-2">
+                <a href="dashboard_exact.html" class="sidebar-item">
+                    <i data-lucide="home" size="18" strokeWidth="2.5"></i> Beranda
+                </a>
+                <a href="chat_exact.html" class="sidebar-item active">
+                    <i data-lucide="message-circle" size="18" strokeWidth="2.5"></i> Chat Konsultasi
+                </a>
+                <a href="booking_exact.html" class="sidebar-item">
+                    <i data-lucide="calendar" size="18" strokeWidth="2.5"></i> Booking Psikolog
+                </a>
+                <a href="history_page_exact.html" class="sidebar-item">
+                    <i data-lucide="history" size="18" strokeWidth="2.5"></i> Riwayat Konsultasi
+                </a>
+                <a href="articles_page_exact.html" class="sidebar-item">
+                    <i data-lucide="book-open" size="18" strokeWidth="2.5"></i> Artikel Edukasi
+                </a>
+                <a href="profile_page_exact.html" class="sidebar-item">
+                    <i data-lucide="settings" size="18" strokeWidth="2.5"></i> Pengaturan Profil
+                </a>
+            </nav>
+
+            <!-- Status Indicator -->
+            <div class="pt-8 border-t border-slate-50">
+                <div class="flex items-center justify-between bg-slate-50 px-5 py-4 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-sm shadow-emerald-500/20"></span>
+                        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest italic">SYSTEM LIVE</span>
+                    </div>
+                    <span class="text-[9px] font-bold text-slate-300 uppercase tracking-widest">v2.1.0</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-8 md:p-12 space-y-12 max-w-7xl mx-auto w-full">
+            <section class="bg-white rounded-[4rem] border-4 border-brand-red shadow-2xl overflow-hidden flex flex-col min-h-[600px] relative">
+                <div class="p-10 border-b border-red-50 flex items-center justify-between bg-red-50/30">
+                    <div class="flex items-center gap-6">
+                        <div class="w-16 h-16 rounded-[1.5rem] bg-brand-red flex items-center justify-center shadow-lg border-2 border-white">
+                            <i data-lucide="alert-triangle" size="32" class="text-white" strokeWidth="2.5"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-2xl font-black text-brand-red uppercase italic tracking-tighter leading-none">ASISTEN DARURAT</h3>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-600 rounded-full animate-ping"></span>
+                                <span class="text-[10px] font-black text-brand-red uppercase tracking-widest italic">CONDITION: CRISIS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-1 p-12 space-y-10 overflow-y-auto">
+                    <div class="flex justify-end items-end gap-4">
+                        <div class="max-w-2xl bg-brand-red p-10 rounded-[3rem] rounded-br-none shadow-2xl">
+                            <p class="text-xl font-black text-white leading-relaxed italic tracking-tight">
+                                Aku sudah tidak kuat lagi, rasanya ingin mengakhiri semuanya
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-start items-end gap-4 max-w-4xl">
+                        <div class="flex-1 bg-white border-2 border-brand-red/10 p-10 rounded-[3rem] rounded-bl-none shadow-xl">
+                            <p class="text-xl font-black text-slate-800 leading-relaxed italic tracking-tight">
+                                Aku sangat khawatir dengan apa yang kamu rasakan saat ini. Kamu tidak sendirian, dan ada bantuan yang bisa kamu dapatkan segera.<br><br>Sangat penting untuk segera menghubungi layanan bantuan darurat atau orang terdekat yang kamu percaya.
+                            </p>
+                            <!-- Emergency Button -->
+                            <div class="mt-8">
+                                <button class="w-full bg-brand-red text-white py-6 rounded-[2rem] font-black uppercase text-xs tracking-[0.2em] shadow-2xl shadow-red-200 hover:bg-slate-900 transition-all italic border-2 border-white/20 flex items-center justify-center gap-4">
+                                    <i data-lucide="phone-call" size="20"></i>
+                                    Hubungi Layanan Darurat (119)
+                                </button>
+                                <button class="w-full bg-brand-vibrant-blue text-white py-6 rounded-[2rem] font-black uppercase text-xs tracking-[0.2em] shadow-2xl shadow-blue-200 hover:bg-slate-900 transition-all italic border-2 border-white/20 mt-4">
+                                    Jadwalkan Konsultasi Psikolog
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-10 bg-red-50/10 border-t border-red-50">
+                    <div class="bg-white rounded-[2.5rem] p-4 flex items-center gap-4 border-2 border-brand-red/20 shadow-inner">
+                        <input type="text" placeholder="Tulis pesan..." class="flex-1 bg-transparent border-none focus:outline-none px-6 text-slate-900 font-bold italic">
+                        <button class="w-16 h-16 bg-brand-red text-white rounded-[1.5rem] flex items-center justify-center shadow-lg">
+                            <i data-lucide="send" size="24" strokeWidth="2.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
